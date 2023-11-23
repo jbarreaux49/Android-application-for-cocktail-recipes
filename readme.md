@@ -73,6 +73,10 @@ Here is our first shematics witch representing a selection of our first brainsto
 ![First page of schematics](/ForReadMe/scheme0.png)
 ![Second page of schematics](/ForReadMe/scheme1.png)
 
+## Mockup
+Here is a first Figma prototype of search screen in grid mode
+![Gif of prototype of search screen](/ForReadMe/Prototype.gif)
+
 ## Project history
 Week 22/11:
 - Brainstorm together to regroup ideas
