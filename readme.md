@@ -74,8 +74,10 @@ Here is our first shematics witch representing a selection of our first brainsto
 ![Second page of schematics](/ForReadMe/scheme1.png)
 
 ## Mockup
-Here is a first Figma prototype of search screen in grid mode
-![Gif of prototype of search screen](/ForReadMe/Prototype.gif)
+Here is a first Figma prototype of search screen in grid mode  
+![Gif of prototype of search screen](/ForReadMe/Prototype.gif)  
+Here is the second Figma prototype of Home page and search modified in grid mode  
+![Gif of 2nd prototype](/ForReadMe/Prototype2.gif)  
 
 ## Project history
 Week 22/11:
