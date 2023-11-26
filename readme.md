@@ -78,9 +78,12 @@ Here is a first Figma prototype of search screen in grid mode
 ![Gif of prototype of search screen](/ForReadMe/Prototype.gif)  
 Here is the second Figma prototype of Home page and search modified in grid mode  
 ![Gif of 2nd prototype](/ForReadMe/Prototype2.gif)  
+Here is the third Figma prototype adding logging step, favorites page (list mode), more details about reciepes  
+![Gif of 2nd prototype](/ForReadMe/Prototype3.gif)  
 
 ## Project history
 Week 22/11:
-- Brainstorm together to regroup ideas
-- Do a selection of ideas
-- Make freehand schematics for screens
+- Collaborated in a brainstorming session to find ideas.
+- Conducted a selection of ideas.
+- Created freehand sketches for screens.
+- Completed the first three Figma prototypes.
