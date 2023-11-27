@@ -11,6 +11,7 @@ The project is an Android application designed to retrieve data from a web-based
   - [Architecture](#architecture)
   - [Technologies/Frameworks Used](#technologiesframeworks-used)
   - [Features](#features)
+  - [Application specifications](#application-specifications)
   - [API Integration](#api-integration)
   - [Local Data Storage](#local-data-storage)
   - [Code Structure](#code-structure)
@@ -21,6 +22,7 @@ The project is an Android application designed to retrieve data from a web-based
   - [Acknowledgments](#acknowledgments)
 - [About the project](#about-the-project)
   - [Shematics](#shematics)
+  - [Mockup](#mockup)
   - [Project history](#project-history)
 
 ## Autors
@@ -36,9 +38,30 @@ Explanation of the architectural design pattern used (e.g., MVVM) and the intera
 - Room
 
 ## Features
-- List and Grid Views
-- Item Actions
-- Detailed View
+- Highlight cocktail recipes.
+- Search for recipes using filters and categories.
+- Option to display search results in two modes: Grid or List.
+- Ability to create and manage a user account.
+- Save recipes to the user account's favorites list.
+
+## Application specifications
+Components :
+- List view
+- Grid view
+- Highlight view
+- Search bar + Filters
+- Navigation bar
+- Detailed recepe View (Photo, Describe Tile, Ingredients, Instructions)
+- Sign in / Log in screen (Room)
+- Account managements
+
+Screens :
+- Home (Search, Highlight view)
+- Search (Search, List/Grid view)
+- Favorites (Access to 'Log in' OR IF LOGGED IN Search favorites, List/Grid view + Access to account management)
+- Log in
+- Sign in
+- Account management
 
 ## API Integration
 Details about the integration of the chosen API, including endpoints used, request examples, and response formats.
@@ -78,12 +101,9 @@ Here is a first Figma prototype of search screen in grid mode
 ![Gif of prototype of search screen](/ForReadMe/Prototype.gif)  
 Here is the second Figma prototype of Home page and search modified in grid mode  
 ![Gif of 2nd prototype](/ForReadMe/Prototype2.gif)  
-Here is the third Figma prototype adding logging step, favorites page (list mode), more details about reciepes  
-![Gif of 2nd prototype](/ForReadMe/Prototype3.gif)  
 
 ## Project history
 Week 22/11:
-- Collaborated in a brainstorming session to find ideas.
-- Conducted a selection of ideas.
-- Created freehand sketches for screens.
-- Completed the first three Figma prototypes.
+- Brainstorm together to regroup ideas
+- Do a selection of ideas
+- Make freehand schematics for screens
