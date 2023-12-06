@@ -107,3 +107,7 @@ Week 22/11:
 - Brainstorm together to regroup ideas
 - Do a selection of ideas
 - Make freehand schematics for screens
+
+Week 6/12 :
+- API Connexion
+- SearchBar Composable (Almost finished)
