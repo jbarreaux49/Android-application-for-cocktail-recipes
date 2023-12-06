@@ -26,25 +26,43 @@ class CocktailsViewModel : ViewModel() {
 
     // au lancement on récupère les données de l'API
     init {
-        getCocktails()
+        //generiquefunction("margarita", "getCocktailsbyName")
+        //generiquefunction("A","getCocktailsbyFirstLetter")
+        //generiquefunction("123","searchIngredientByName")
+        //generiquefunction("456","fullCocktailById")
     }
 
-    // on tente de récupée les données de l'API. Tout est interruptible (suspend function) ==> launch
-    private fun getCocktails() {
+
+    private fun generiquefunction(name: String,fonctionName : String) {
         isLoading.value = true // Définissez isLoading sur true pour afficher l'indicateur de chargement
         viewModelScope.launch {
-            val apiService = APIService.retrofitPhotosService
+            val apiService = APIService.retrofitCocktailsService
             try {
-                _cocktails.value = apiService.getCocktails()
+                when(fonctionName){
+                    "getCocktailsbyName" ->  _cocktails.value=apiService.getCocktailsbyName(name)
+                    "getCocktailsbyFirstLetter" -> _cocktails.value=apiService.getCocktailsbyFirstLetter(name)
+                    "searchIngredientByName" -> _cocktails.value=apiService.searchIngredientByName(name)
+                    "fullCocktailById" -> _cocktails.value=apiService.fullCocktailById(name)
+                    "ingredientById" -> _cocktails.value=apiService.ingredientById(name)
+                    "randomCocktail" -> _cocktails.value=apiService.randomCocktail()
+                    "searchByIngredient" -> _cocktails.value=apiService.searchByIngredient(name)
+                    "filterByalcoholic" -> _cocktails.value=apiService.filterByalcoholic(name)
+                    "filterByCategory" -> _cocktails.value=apiService.filterByCategory(name)
+                    "filterByGlass" -> _cocktails.value=apiService.filterByGlass(name)
+                    "categorie1" -> _cocktails.value=apiService.categorie1()
+                    "categorie2" -> _cocktails.value=apiService.categorie2()
+                    "categorie3" -> _cocktails.value=apiService.categorie3()
+                    "categorie4" -> _cocktails.value=apiService.categorie4()
+                    else -> throw IllegalArgumentException("Paramètre faux: $fonctionName")
+                }
                 Log.d("TAC","size:"+_cocktails.value.drinks.size);
             } catch (e: Exception) {
                 errorMessage = e.message.toString()
                 Log.d("IMG", "erreur : $errorMessage")
             }
             finally {
-                isLoading.value = false // Réinitialisez isLoading à false après la réponse ou en cas d'erreur
+                isLoading.value = false
             }
         }
     }
-
 }

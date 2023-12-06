@@ -62,10 +62,8 @@ class MainActivity : ComponentActivity() {
                 ) {
                     LazyColumn {
                         items(cocktailsState.value.drinks) { cocktail ->
-                            // Display each attribute of the cocktail in a Text component
-                            Text(text = "ID: ${cocktail.idDrink}")
-                            Text(text = "Name: ${cocktail.strDrink}")
-                            // Add more Text components for other attributes
+                            Text(text="id: ${cocktail.idDrink}")
+                            Text(text="name: ${cocktail.strDrink}")
                         }
                     }
                 }
