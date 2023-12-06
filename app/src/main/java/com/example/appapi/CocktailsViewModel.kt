@@ -39,11 +39,6 @@ class CocktailsViewModel : ViewModel() {
                 Log.d("TAC","size:"+_cocktails.value.drinks.size);
             } catch (e: Exception) {
                 errorMessage = e.message.toString()
-                // on pourrait avoir une variable dans Compose qui écoute errorMessage (qui serait
-                // un MutableStateOf<String>), et le passage à "non vide" afficherait une boite
-                // d'alerte contenant le message d'erreur.
-                // On peut tester la gestion d'erreur déjà ici en mettant le téléphone en mode avion,
-                // ou en appelant un mauvais endpoint (photo au lieu de photos par exemple --> 404)
                 Log.d("IMG", "erreur : $errorMessage")
             }
             finally {
