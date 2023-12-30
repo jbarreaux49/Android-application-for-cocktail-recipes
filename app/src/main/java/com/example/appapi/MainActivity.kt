@@ -34,8 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,16 +41,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.appapi.ui.theme.AppAPITheme
+
+val accentColor = Color(240, 73, 106)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,7 +98,6 @@ fun containerHome(){
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
-                .background(Color.Yellow) // Juste pour visualiser la colonne
         ) {
             accountName()
             searchBar()
@@ -115,7 +117,7 @@ fun accountName(){//If not connected, show application name
         Text(
             text = "sipology",
             style = TextStyle(
-                color=Color(240, 73, 106),
+                color=accentColor,
                 fontFamily = FontFamily(Font(R.font.sfpro)),
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 25.sp
@@ -174,7 +176,7 @@ fun searchBar() {
                 Log.d("TAG", "bouton ecran 1")
             },
             shape = RoundedCornerShape(5.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(240, 73, 106)),
+            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
             contentPadding = PaddingValues(0.dp)
         ) {
             Row (verticalAlignment = Alignment.CenterVertically,
@@ -281,7 +283,7 @@ fun categories(){
                     Log.d("TAG", String.format("categoryButton : %s", "Shot"))
                 },
                 shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(226,75,68)),
+                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -318,19 +320,78 @@ fun highlightedCocktail() {
 @Preview(showBackground = true)
 @Composable
 fun bigCard(){
-    Column {
-        Icon(
+    val configuration = LocalConfiguration.current
+    val screenWidth: Dp = configuration.screenWidthDp.dp
+
+    Column(
+        modifier = Modifier
+            .border(
+                BorderStroke(1.dp, Color(231, 231, 231)),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .fillMaxWidth()
+            .shadow(5.dp, RoundedCornerShape(18.dp))
+            .background(Color.White, RoundedCornerShape(18.dp))
+    ) {
+        Image(
             painter = painterResource(id = R.drawable.search),
-            modifier = Modifier.size(1000.dp),
-            contentDescription = null,
-            tint = Color.Cyan
-        )//Remplacer par une image random
-        Box{
-            //Todo Faire le texte et pouvoir chercher une image auto
+            modifier = Modifier
+                .border(
+                    BorderStroke(1.dp, Color(231, 231, 231)),
+                    shape = RoundedCornerShape(18.dp)
+                )
+                .fillMaxWidth(1f)
+                .height(screenWidth)
+                .shadow(5.dp, RoundedCornerShape(18.dp))
+                .background(Color.White, RoundedCornerShape(18.dp)),
+            contentDescription = null
+        )//TODO Remplacer par une image random
+
+
+        Column(
+            modifier = Modifier.padding(
+                horizontal = 40.dp,
+                vertical = 10.dp
+            )
+        ) {
+            Text(
+                text = "Christmas Mojito",
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = "Cocktail glass",
+                style = MaterialTheme.typography.bodyLarge)
+            Row (
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ){
+                stars(29.dp, 2, accentColor)
+                Text(
+                    text = "15-10-2022",
+                    color = Color.Gray
+                )
+            }
         }
 
     }
+}
 
+@Composable
+fun stars(size : Dp, coloring : Int, color: Color){
+    Row{
+        repeat(coloring){
+            Icon(painter = painterResource(id = R.drawable.star) ,
+                contentDescription = null,
+                modifier = Modifier.size(size),
+                tint = color)
+        }
+        repeat((5-coloring)){
+            Icon(painter = painterResource(id = R.drawable.star) ,
+                contentDescription = null,
+                modifier = Modifier.size(size))
+        }
+    }
 }
 
 @Composable

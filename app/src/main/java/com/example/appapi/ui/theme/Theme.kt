@@ -10,6 +10,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -55,10 +56,15 @@ fun AppAPITheme(
     }
     val view = LocalView.current
     if (!view.isInEditMode) {
+        //val systemUiController = rememberSystemUiController()
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
+            window.statusBarColor = Color.Transparent.toArgb()//Remplace bar color
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = true //true = Black replace darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = true
+            //systemUiController.isNavigationBarVisible = false
+            //systemUiController.isStatusBarVisible = false
+            //systemUiController.isSystemBarsVisible = false
         }
     }
 
