@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
 @Preview(showBackground = true, heightDp = 600)
 @Composable
 fun containerHome(){
+    val space = 10.dp
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
@@ -97,10 +99,12 @@ fun containerHome(){
         ) {
             accountName()
             searchBar()
+            Spacer(modifier = Modifier.size(space))
             categories()
+            Spacer(modifier = Modifier.size(space))
+            highlightedCocktail()
         }
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -291,6 +295,42 @@ fun categories(){
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun highlightedCocktail() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth(),
+    ) {
+        Text(
+            text = "Cocktail of the moment",
+            style = MaterialTheme.typography.bodyLarge,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+        Spacer(modifier = Modifier.size(10.dp))
+        bigCard()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun bigCard(){
+    Column {
+        Icon(
+            painter = painterResource(id = R.drawable.search),
+            modifier = Modifier.size(1000.dp),
+            contentDescription = null,
+            tint = Color.Cyan
+        )//Remplacer par une image random
+        Box{
+            //Todo Faire le texte et pouvoir chercher une image auto
+        }
+
+    }
+
 }
 
 @Composable
