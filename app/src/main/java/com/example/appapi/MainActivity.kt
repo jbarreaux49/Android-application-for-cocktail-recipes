@@ -1,6 +1,8 @@
 package com.example.appapi
 
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -32,6 +34,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -53,6 +59,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.example.appapi.ui.theme.AppAPITheme
 
 val accentColor = Color(240, 73, 106)
@@ -80,16 +90,99 @@ class MainActivity : ComponentActivity() {
                             Text(text="name: ${cocktail.strDrink}")
                         }
                     }
-                    containerHome()
+                    App(shouldExitApp = true)
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true, heightDp = 600)
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun containerHome(){
+fun App(
+    modifier: Modifier = Modifier,
+    startDestination: String = "home",
+    shouldExitApp: Boolean,
+    navController: NavHostController = rememberNavController(),
+){
+    // on a besoin d'un contexte pour afficher des toasts
+    val contextForToast = LocalContext.current.applicationContext
+
+    Scaffold (
+        bottomBar = {BottomBar(contextForToast = contextForToast, navController = navController)},
+    ){
+        NavHost(
+            modifier = modifier,
+            navController = navController,
+            startDestination = startDestination
+        ){
+            composable("home"){
+                Home(navController)
+            }
+            composable("search"){
+                //TODO Mettre l'ecran
+            }
+            composable("favorites"){
+                //TODO Mettre l'ecran
+                //TODO Need to separe screens
+            }
+        }
+    }
+}
+
+@Composable
+fun BottomBar(contextForToast: Context, navController: NavHostController) {
+    // Need context to display toast
+    // Keep in mind the selected item
+    var selectedItem by rememberSaveable { mutableStateOf(-1) }
+
+    // List of items in the bar
+    val navigationItems = listOf(
+        NavigationItem.Home,
+        NavigationItem.Search,
+        NavigationItem.Favorites
+    )
+
+
+    NavigationBar (
+        containerColor = Color.White,
+        contentColor = Color.Red
+    ){
+        navigationItems.forEachIndexed { index, item ->
+            val icon = painterResource(id = item.iconRes)
+            NavigationBarItem(
+                icon = {
+                    Icon(
+                        painter = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = Color.Gray
+                    ) },
+                label = {
+                    Text(
+                        item.label,
+                        style = MaterialTheme.typography.bodyLarge
+                        ) },
+                selected = selectedItem == index,
+                onClick = {
+                    when (item) {
+                        is NavigationItem.Home -> navController.navigate("home")
+                        is NavigationItem.Search -> navController.navigate("search")
+                        is NavigationItem.Favorites -> navController.navigate("favorites")
+                        else -> {
+                            // les autres cas sont pour la topbar ou le menu glissant
+                        }
+                    }
+                    selectedItem = index
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun Home(navController: NavHostController){
     val space = 10.dp
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -398,5 +491,13 @@ fun stars(size : Dp, coloring : Int, color: Color){
 fun notif(search: String){
     Column(){
         Text(text = "search : $search")
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AppPreview() {
+    AppAPITheme {
+        App(Modifier, "home", false)
     }
 }
