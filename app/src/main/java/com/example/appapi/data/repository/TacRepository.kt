@@ -2,6 +2,7 @@ package com.example.appapi.data.repository
 
 
 import android.util.Log
+import androidx.compose.runtime.MutableState
 import com.example.appapi.data.dao.TacDao
 import com.example.appapi.data.model.Identifiant
 import com.example.appapi.data.model.Fav
@@ -26,6 +27,22 @@ class TacRepository(private val tacDao: TacDao) {
     }
     suspend fun addIdentifiantToRoom(identifiant: Identifiant){
         tacDao.addIdentifiant(identifiant)
+    }
+
+    suspend fun addFav(fav:Fav) {
+        tacDao.addFav(fav)
+    }
+
+    suspend fun getFavwithIDFromRoom(id: Int): List<Fav> {
+        return tacDao.getFavwithIDFromRoom(id)
+    }
+
+    suspend fun verificationUser(id: String,password: String): Identifiant {
+        return tacDao.verificationUser(id,password)
+    }
+
+    suspend fun verificationIdentifiant(id:String): Identifiant {
+        return tacDao.verificationIdentifiant(id)
     }
 
 }
