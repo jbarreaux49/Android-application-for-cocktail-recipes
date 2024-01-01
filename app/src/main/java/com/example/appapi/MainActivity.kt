@@ -48,9 +48,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -63,6 +65,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.appapi.ui.theme.AppAPITheme
 
 val accentColor = Color(240, 73, 106)
@@ -73,10 +77,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             AppAPITheme {
-                // Create a ViewModel instance
                 val viewModel: CocktailsViewModel by viewModels()
-
-                // Observe the state in the ViewModel
                 val cocktailsState = viewModel.cocktails
 
                 // Display a list of cocktails in a LazyColumn
@@ -84,13 +85,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    LazyColumn {
-                        items(cocktailsState.value.drinks) { cocktail ->
-                            Text(text="id: ${cocktail.idDrink}")
-                            Text(text="name: ${cocktail.strDrink}")
-                        }
-                    }
-                    App(shouldExitApp = true)
+                    App(shouldExitApp = true, viewModel = viewModel)
                 }
             }
         }
@@ -104,6 +99,7 @@ fun App(
     modifier: Modifier = Modifier,
     startDestination: String = "home",
     shouldExitApp: Boolean,
+    viewModel: CocktailsViewModel,
     navController: NavHostController = rememberNavController(),
 ){
     // on a besoin d'un contexte pour afficher des toasts
@@ -118,7 +114,7 @@ fun App(
             startDestination = startDestination
         ){
             composable("home"){
-                Home(navController)
+                Home(navController,viewModel)
             }
             composable("search"){
                 //TODO Mettre l'ecran
@@ -182,7 +178,7 @@ fun BottomBar(contextForToast: Context, navController: NavHostController) {
 }
 
 @Composable
-fun Home(navController: NavHostController){
+fun Home(navController: NavHostController,viewModel: CocktailsViewModel){
     val space = 10.dp
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -197,7 +193,7 @@ fun Home(navController: NavHostController){
             Spacer(modifier = Modifier.size(space))
             categories()
             Spacer(modifier = Modifier.size(space))
-            highlightedCocktail()
+            highlightedCocktail(viewModel = viewModel)
         }
     }
 }
@@ -392,9 +388,9 @@ fun categories(){
     }
 }
 
-@Preview(showBackground = true)
+
 @Composable
-fun highlightedCocktail() {
+fun highlightedCocktail(viewModel: CocktailsViewModel) {
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -406,13 +402,24 @@ fun highlightedCocktail() {
             fontWeight = FontWeight.ExtraBold
         )
         Spacer(modifier = Modifier.size(10.dp))
-        bigCard()
+        bigCard(viewModel = viewModel)
     }
 }
 
-@Preview(showBackground = true)
+
+/*
+LazyColumn {
+    items(cocktailsState.value.drinks) { cocktail ->
+        Text(text="id: ${cocktail.idDrink}")
+        Log.d("JB", "oui")
+        viewModel.CocktailItem(cocktail =cocktail.strDrinkThumb)
+    }
+}
+ */
+
+
 @Composable
-fun bigCard(){
+fun bigCard(viewModel: CocktailsViewModel){
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
 
@@ -426,21 +433,11 @@ fun bigCard(){
             .shadow(5.dp, RoundedCornerShape(18.dp))
             .background(Color.White, RoundedCornerShape(18.dp))
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.search),
-            modifier = Modifier
-                .border(
-                    BorderStroke(1.dp, Color(231, 231, 231)),
-                    shape = RoundedCornerShape(18.dp)
-                )
-                .fillMaxWidth(1f)
-                .height(screenWidth)
-                .shadow(5.dp, RoundedCornerShape(18.dp))
-                .background(Color.White, RoundedCornerShape(18.dp)),
-            contentDescription = null
-        )//TODO Remplacer par une image random
-
-
+        val cocktailsState = viewModel._random
+        val firstCocktail = cocktailsState.value.drinks.firstOrNull()
+        if (firstCocktail != null) {
+            viewModel.CocktailItem(firstCocktail.strDrinkThumb, screenWidth)
+        }
         Column(
             modifier = Modifier.padding(
                 horizontal = 40.dp,
@@ -494,10 +491,11 @@ fun notif(search: String){
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun AppPreview() {
+fun AppPreview(
+    viewModel: CocktailsViewModel
+) {
     AppAPITheme {
-        App(Modifier, "home", false)
+        App(Modifier, "home", false, viewModel = viewModel)
     }
 }
