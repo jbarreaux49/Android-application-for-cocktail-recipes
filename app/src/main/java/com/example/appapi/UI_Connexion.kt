@@ -2,8 +2,11 @@ package com.example.appapi
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +26,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.appapi.data.model.Fav
@@ -50,40 +57,50 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShowRegisterScreen(rvm: BddViewModel) {
 
-    val keyboardController = LocalSoftwareKeyboardController.current
+    //val keyboardController = LocalSoftwareKeyboardController.current
     val context = LocalContext.current
 
-    Card(
-        modifier = Modifier
-            .verticalScroll(state = rememberScrollState(), enabled = true)
-            .fillMaxWidth()
-            .fillMaxHeight()
-            .shadow(8.dp)
-            .padding(5.dp),
-        shape = RoundedCornerShape(8.dp)
+    val keyboardController = LocalSoftwareKeyboardController.current
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-
-        val keyboardController = LocalSoftwareKeyboardController.current
-
         Column(
-            modifier = Modifier.fillMaxWidth(1f),
+            modifier = Modifier.fillMaxWidth(0.95f),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Text(
-                text = "Connexion/Inscription",
+                text = "sipology",
+                style = TextStyle(
+                    color=accentColor,
+                    fontFamily = FontFamily(Font(R.font.sfpro)),
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 25.sp
+                ),
+                modifier = Modifier.align(Alignment.Start)
+            )
+            Text(
+                text = "Connexion",
                 fontSize = 20.sp,
                 modifier = Modifier.padding(10.dp)
             )
-
             ShowUserName(rvm)
             ShowPassword(rvm)
-
-            ShowButton(rvm, context)
-            ShowButton2(rvm,context)
-            ShowButton3(rvm, context)
-            ShowButton4(rvm, context)
-            ShowPlanText(rvm)
+            Row {
+                ShowButton(rvm, context)
+                ShowButton2(rvm, context)
+            }
+            if(rvm.errormessageconnexion) {
+                Text(
+                    text = "Mauvais login ou mot de passe",
+                    fontSize = 15.sp,
+                    modifier = Modifier.padding(10.dp),
+                    color = Color.Red
+                )
+            }
+            //ShowButton3(rvm, context)
+            //ShowButton4(rvm, context)
+            //ShowPlanText(rvm)
         }
     }
 }
@@ -103,7 +120,7 @@ fun ShowPlanText(rvm: BddViewModel) {
 }
 
 @Composable
-private fun ShowButton(
+fun ShowButton(
     rvm: BddViewModel,
     context: Context,
 ) {
@@ -111,19 +128,25 @@ private fun ShowButton(
 
     Button(onClick = {
         coroutineScope.launch {
-            if(rvm.verificationIdentifiant(rvm.identifiant.value)) {
-                rvm.register()
-                var id = Identifiant(identifiant = rvm.identifiant.value, mdp = rvm.password.value)
-                rvm.addIdentifiant(id)
-            }
+            rvm.screenconnexion=false
+            rvm.screenfavoris=false
+            rvm.screencree_profil=true
+            rvm.identifiant.value=""
+            rvm.password.value=""
+            rvm.confirmer_password.value=""
+            rvm.confirmpasswordErrMsg.value=""
+            rvm.identifiantErrMsg.value=""
+            rvm.passwordErrMsg.value=""
+            rvm.errormessageconnexion=false
         }
-    }, enabled = rvm.isEnabledRegisterButton.value) {
+    }, enabled = true,
+        modifier = Modifier.padding(10.dp)){
         Text("Créer un profil")
     }
 }
 
 @Composable
-private fun ShowButton2(
+fun ShowButton2(
     rvm: BddViewModel,
     context: Context,
 ) {
@@ -134,10 +157,20 @@ private fun ShowButton2(
             coroutineScope.launch {
                 if (rvm.verificationUser(rvm.identifiant.value, rvm.password.value)) {
                     Log.d("JB", "Fav ID: ${rvm.idUser}")
+                    rvm.register()
+                    rvm.screenconnexion=false
+                    rvm.screenfavoris=true
+                    rvm.screencree_profil=false
+                    rvm.errormessageconnexion=false
+                }
+                else {
+                    rvm.identifiant.value=""
+                    rvm.password.value=""
+                    rvm.errormessageconnexion=true
                 }
             }
         },
-        enabled = true, // Co0ndition pour activer ou désactiver le bouton
+        enabled = rvm.isEnabledRegisterButtonConnexion.value, modifier = Modifier.padding(10.dp)
     ) {
         Text("Connexion")
     }
@@ -169,28 +202,17 @@ private fun ShowButton3(
 }
 
 
-@Composable
-private fun ShowButton4(
-    rvm: BddViewModel,
-    context: Context,
-) {
-    val coroutineScope = rememberCoroutineScope()
 
-    Button(
-        onClick = {
-            rvm.deconnecter()
-        },
-        enabled = true, // Co0ndition pour activer ou désactiver le bouton
-    ) {
-        Text("Deconnexion")
-    }
-}
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ShowUserName(rvm: BddViewModel) {
+fun ShowUserName(rvm: BddViewModel) {
     Column(modifier = Modifier.padding(5.dp)) {
+        Text(
+            modifier = Modifier.padding(start = 8.dp),
+            text = "Identifiant:",
+        )
         TextField(
             value = rvm.identifiant.value,
             onValueChange = {
@@ -200,7 +222,7 @@ private fun ShowUserName(rvm: BddViewModel) {
             isError = rvm.isidentifiantValid.value,
             maxLines = 1,
             modifier = Modifier
-                .fillMaxWidth(1f)
+                .fillMaxWidth(0.75f)
                 .padding(5.dp),
             label = { Text("User Name") },
             singleLine = true
@@ -216,8 +238,12 @@ private fun ShowUserName(rvm: BddViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ShowPassword(rvm: BddViewModel) {
+fun ShowPassword(rvm: BddViewModel) {
     Column(modifier = Modifier.padding(5.dp)) {
+        Text(
+            modifier = Modifier.padding(start = 8.dp),
+            text = "Mot de passe:",
+        )
         TextField(
             value = rvm.password.value,
             onValueChange = {
@@ -228,7 +254,7 @@ private fun ShowPassword(rvm: BddViewModel) {
             isError = rvm.isPasswordValid.value,
             maxLines = 1,
             modifier = Modifier
-                .fillMaxWidth(1f)
+                .fillMaxWidth(0.75f)
                 .padding(5.dp),
             label = { Text("Password") },
             singleLine = true
@@ -242,5 +268,7 @@ private fun ShowPassword(rvm: BddViewModel) {
         )
     }
 }
+
+
 
 

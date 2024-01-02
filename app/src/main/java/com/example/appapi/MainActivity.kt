@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,20 +73,23 @@ import com.example.appapi.ui.theme.AppAPITheme
 val accentColor = Color(240, 73, 106)
 
 class MainActivity : ComponentActivity() {
+
+    val bddViewModel: BddViewModel by viewModels {
+        BddViewModel.BddViewModelFactory((application as CocktailsApplication).repository)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
             AppAPITheme {
                 val viewModel: CocktailsViewModel by viewModels()
-                val cocktailsState = viewModel.cocktails
 
-                // Display a list of cocktails in a LazyColumn
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    App(shouldExitApp = true, viewModel = viewModel)
+                    App(shouldExitApp = true, viewModel = viewModel, bddViewModel = bddViewModel)
                 }
             }
         }
@@ -101,6 +105,7 @@ fun App(
     shouldExitApp: Boolean,
     viewModel: CocktailsViewModel,
     navController: NavHostController = rememberNavController(),
+    bddViewModel: BddViewModel
 ){
     // on a besoin d'un contexte pour afficher des toasts
     val contextForToast = LocalContext.current.applicationContext
@@ -120,8 +125,13 @@ fun App(
                 //TODO Mettre l'ecran
             }
             composable("favorites"){
-                //TODO Mettre l'ecran
-                //TODO Need to separe screens
+                if(bddViewModel.screencree_profil) {
+                    ShowEcranProfil(rvm = bddViewModel)
+                }else if(bddViewModel.screenconnexion) {
+                    ShowRegisterScreen(rvm = bddViewModel)
+                }else if(bddViewModel.screenfavoris) {
+                    ShowEcranFavoris(rvm = bddViewModel)
+                }
             }
         }
     }
@@ -493,9 +503,10 @@ fun notif(search: String){
 
 @Composable
 fun AppPreview(
-    viewModel: CocktailsViewModel
+    viewModel: CocktailsViewModel,
+    bddViewModel: BddViewModel
 ) {
     AppAPITheme {
-        App(Modifier, "home", false, viewModel = viewModel)
+        App(Modifier, "home", false, viewModel = viewModel,bddViewModel=bddViewModel)
     }
 }
