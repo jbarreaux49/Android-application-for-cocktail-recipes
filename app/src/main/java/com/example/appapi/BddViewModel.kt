@@ -7,16 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
-import com.example.appapi.data.model.Identifiant
 import com.example.appapi.data.model.Fav
+import com.example.appapi.data.model.Identifiant
 import com.example.appapi.data.repository.TacRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.count
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 class BddViewModel(private val repository: TacRepository) : ViewModel() {
 

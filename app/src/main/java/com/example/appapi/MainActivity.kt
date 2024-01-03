@@ -26,11 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.appapi.data.dao.TacDao
+import com.example.appapi.data.repository.TacRepository
 import com.example.appapi.ui.components.screens.Home
 import com.example.appapi.ui.components.screens.ShowEcranProfil
 import com.example.appapi.ui.components.screens.ShowRegisterScreen
@@ -102,6 +105,31 @@ fun App(
         }
     }
 }
+
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true)
+@Composable
+fun HomePreview(){
+    val contextForToast = LocalContext.current.applicationContext
+    val navController = rememberNavController()
+    val viewModel = CocktailsViewModel()
+    val startDestination = "home"
+    Scaffold (
+        bottomBar = {BottomBar(contextForToast = contextForToast, navController = navController)},
+    ){
+        NavHost(
+            modifier = Modifier,
+            navController = navController,
+            startDestination = startDestination
+        ){
+            composable("home"){
+                Home(navController,viewModel)
+            }
+        }
+    }
+}
+
 
 @Composable
 fun BottomBar(contextForToast: Context, navController: NavHostController) {

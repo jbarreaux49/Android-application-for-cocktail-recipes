@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.ui.components.searchBar
 
@@ -28,9 +30,17 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel){
             accountName()
             searchBar()
             Spacer(modifier = Modifier.size(space))
-            categories()
             Spacer(modifier = Modifier.size(space))
-            highlightedCocktail(viewModel = viewModel)
+            //TODO Faire la suite
+            //feed(viewModel = viewModel)
         }
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun SearchPreview() {
+    val fakeViewModel = CocktailsViewModel()
+    Home(navController = rememberNavController(), viewModel = fakeViewModel)
+}
+

@@ -1,6 +1,7 @@
 package com.example.appapi.ui.components.screens
 
 import android.util.Log
+import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -40,7 +42,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.appapi.App
@@ -72,6 +76,13 @@ fun Home(navController: NavHostController, viewModel: CocktailsViewModel){
             highlightedCocktail(viewModel = viewModel)
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomePreview() {
+    val fakeViewModel = CocktailsViewModel()
+    Home(navController = rememberNavController(), viewModel = fakeViewModel)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -287,13 +298,3 @@ fun bigCard(imageUrl : String?, textName : String, textCategory : String, diffic
         }
     }
 }
-
-//@Composable
-//fun AppPreview(
-//    viewModel: CocktailsViewModel,
-//    bddViewModel: BddViewModel
-//) {
-//    AppAPITheme {
-//        App(Modifier, "home", false, viewModel = viewModel,bddViewModel=bddViewModel)
-//    }
-//}
