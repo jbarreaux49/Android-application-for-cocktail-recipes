@@ -1,4 +1,4 @@
-package com.example.appapi
+package com.example.appapi.ui.components.screens
 
 import android.util.Log
 import androidx.compose.foundation.layout.Box
@@ -25,6 +25,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.appapi.BddViewModel
+import com.example.appapi.R
+import com.example.appapi.accentColor
 import com.example.appapi.data.model.Identifiant
 import kotlinx.coroutines.launch
 
@@ -47,7 +50,7 @@ fun ShowEcranProfil(rvm: BddViewModel) {
             Text(
                 text = "sipology",
                 style = TextStyle(
-                    color=accentColor,
+                    color= accentColor,
                     fontFamily = FontFamily(Font(R.font.sfpro)),
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 25.sp

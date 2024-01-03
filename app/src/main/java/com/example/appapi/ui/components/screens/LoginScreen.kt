@@ -1,4 +1,4 @@
-package com.example.appapi
+package com.example.appapi.ui.components.screens
 
 import android.content.Context
 import android.util.Log
@@ -26,6 +26,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.appapi.BddViewModel
+import com.example.appapi.R
+import com.example.appapi.accentColor
 import com.example.appapi.data.model.Fav
 import kotlinx.coroutines.launch
 
@@ -65,7 +68,7 @@ fun ShowRegisterScreen(rvm: BddViewModel) {
             Text(
                 text = "sipology",
                 style = TextStyle(
-                    color=accentColor,
+                    color= accentColor,
                     fontFamily = FontFamily(Font(R.font.sfpro)),
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 25.sp
