@@ -125,3 +125,72 @@ fun notif(search: String){
         Text(text = "search : $search")
     }
 }
+
+@Composable
+fun stars(size : Dp, coloring : Int, color: Color){
+    Row{
+        repeat(coloring){
+            Icon(painter = painterResource(id = R.drawable.star) ,
+                contentDescription = null,
+                modifier = Modifier.size(size),
+                tint = color)
+        }
+        repeat((5-coloring)){
+            Icon(painter = painterResource(id = R.drawable.star) ,
+                contentDescription = null,
+                modifier = Modifier.size(size))
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun largeCard(/*viewModel: CocktailsViewModel*/){
+    val configuration = LocalConfiguration.current
+    val screenWidth: Dp = configuration.screenWidthDp.dp
+
+    Column(
+        modifier = Modifier
+            .border(
+                BorderStroke(1.dp, Color(231, 231, 231)),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .fillMaxWidth()
+            .shadow(5.dp, RoundedCornerShape(18.dp))
+            .background(Color.White, RoundedCornerShape(18.dp))
+    ) {
+        /*val cocktailsState = viewModel._random
+        val firstCocktail = cocktailsState.value.drinks.firstOrNull()
+        if (firstCocktail != null) {
+            viewModel.CocktailItem(firstCocktail.strDrinkThumb, screenWidth)
+        }*/
+        //Text
+        Column(
+            modifier = Modifier.padding(
+                horizontal = 40.dp,
+                vertical = 10.dp
+            )
+        ) {
+            Text(
+                text = "Christmas Mojito",
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = "Cocktail glass",
+                style = MaterialTheme.typography.bodyLarge)
+            Row (
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ){
+                stars(29.dp, 2, accentColor)
+                Text(
+                    text = "15-10-2022",
+                    color = Color.Gray
+                )
+            }
+        }
+
+    }
+}
+
