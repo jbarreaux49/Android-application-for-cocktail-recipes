@@ -5,15 +5,10 @@ import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -22,7 +17,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -33,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.appapi.data.model.Fav
-import com.example.appapi.data.model.Identifiant
 import kotlinx.coroutines.launch
 
 //ShowRegisterScreen(rvm = bddViewModel)
@@ -87,8 +80,8 @@ fun ShowRegisterScreen(rvm: BddViewModel) {
             ShowUserName(rvm)
             ShowPassword(rvm)
             Row {
-                ShowButton(rvm, context)
-                ShowButton2(rvm, context)
+                DirectionCreationProfil(rvm, context)
+                ButtonConnexion(rvm, context)
             }
             if(rvm.errormessageconnexion) {
                 Text(
@@ -98,9 +91,6 @@ fun ShowRegisterScreen(rvm: BddViewModel) {
                     color = Color.Red
                 )
             }
-            //ShowButton3(rvm, context)
-            //ShowButton4(rvm, context)
-            //ShowPlanText(rvm)
         }
     }
 }
@@ -120,7 +110,7 @@ fun ShowPlanText(rvm: BddViewModel) {
 }
 
 @Composable
-fun ShowButton(
+fun DirectionCreationProfil(
     rvm: BddViewModel,
     context: Context,
 ) {
@@ -146,7 +136,7 @@ fun ShowButton(
 }
 
 @Composable
-fun ShowButton2(
+fun ButtonConnexion(
     rvm: BddViewModel,
     context: Context,
 ) {

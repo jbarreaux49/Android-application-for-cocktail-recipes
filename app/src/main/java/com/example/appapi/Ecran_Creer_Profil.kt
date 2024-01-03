@@ -1,6 +1,5 @@
 package com.example.appapi
 
-import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -76,9 +74,6 @@ fun ShowEcranProfil(rvm: BddViewModel) {
                     color = Color.Red
                 )
             }
-            //ShowButton3(rvm, context)
-            //ShowButton4(rvm, context)
-            //ShowPlanText(rvm)
         }
     }
 }
@@ -140,6 +135,9 @@ fun CreerProfil(
                     rvm.passwordErrMsg.value=""
                     rvm.errormessage=false
                     Log.d("JB", "User verif: ${rvm.idUser}")
+                }
+                else {
+                    Log.d("JB", "Erreur!")
                 }
             }
             else {

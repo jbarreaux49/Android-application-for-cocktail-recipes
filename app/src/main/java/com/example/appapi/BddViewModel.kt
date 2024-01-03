@@ -36,30 +36,39 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
     var isConfirmPasswordValid: MutableState<Boolean> = mutableStateOf(false)
     var confirmer_password: MutableState<String> = mutableStateOf(cocktailUser.confirmpassword)
 
+
+
     //Vérification des variables intermediaire
+
+    //Vérification pour la création de profil
     var isEnabledRegisterButtonCreer: MutableState<Boolean> = mutableStateOf(false)
+    //Vérification pour la connexion
     var isEnabledRegisterButtonConnexion: MutableState<Boolean> = mutableStateOf(false)
 
-    //Variable qui nous informe sur qui est connecté et quelqu'un l'est
+    //Variable qui nous informe sur qui est connecté et si quelqu'un l'est
     var idUser: Int=-1
     var connecte: Boolean=false
 
     //Liste des fav du profil actuel
     var ListeFav: List<Fav> = emptyList()
 
+    //Permet de choisir entre écran favoris/connexion/création de profil
     var screenconnexion by mutableStateOf(true)
     var screencree_profil by mutableStateOf(false)
     var screenfavoris by mutableStateOf(false)
 
 
+    //Si true affiche message d'erreur pour création de profil
     var errormessage by mutableStateOf(false)
-
+    //Si true affiche message d'erreur pour connexion
     var errormessageconnexion by mutableStateOf(false)
+
 
     init {
         Log.d("JB", "initialisation")
     }
 
+    //Va permettre de cliquer sur le bouton de création de profil
     private fun shouldEnabledRegisterButtonCreer() {
         isEnabledRegisterButtonCreer.value = identifiantErrMsg.value.isEmpty()
                && passwordErrMsg.value.isEmpty()
@@ -69,6 +78,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
                 && confirmpasswordErrMsg.value.isEmpty()
     }
 
+    //Va permettre de cliquer sur le bouton de création de profil
     private fun shouldEnabledRegisterButtonConnexion() {
         isEnabledRegisterButtonConnexion.value = identifiantErrMsg.value.isEmpty()
                 && passwordErrMsg.value.isEmpty()
@@ -76,7 +86,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
                 && password.value.isNotEmpty()
     }
 
-    //Condition que l'on souhaite demander lorsque qu'on créée un profil pour l'identifiant
+    //Condition textfield identifiant
     fun validateUserName() {
         if (identifiant.value.length >= 15) {
             isidentifiantValid.value = false
@@ -108,7 +118,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
         passwordErrMsg.value=""
     }
 
-    //Condition que l'on souhaite demander lorsque qu'on créée un profil pour le password
+    //Condition sur le textfield du password
     fun validatePassword() {
         if (password.value == "") {
             isPasswordValid.value = false
@@ -121,6 +131,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
         shouldEnabledRegisterButtonConnexion()
     }
 
+    //Condition sur le textfield du confirm_password
     fun validate_confirm_Password() {
         if(password.value==confirmer_password.value) {
             isConfirmPasswordValid.value = true
@@ -132,11 +143,14 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
         shouldEnabledRegisterButtonCreer()
     }
 
+
+    //Enregistrer utilisateur local
     fun register() {
         cocktailUser.name = identifiant.value
         cocktailUser.password = password.value
     }
 
+    //Pour vérifier si quelqu'un est connecté avant d'ajouter un favoris
     fun allowaddfav(): Boolean{
         if(idUser!=-1) {
             return true
