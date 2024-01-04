@@ -36,7 +36,7 @@ class CocktailsViewModel : ViewModel() {
 
     // les données exposées à l'IHM
     val cocktails: State<Cocktails> = _cocktails
-    val random: Cocktail? = _random_cocktails.value.drinks.firstOrNull()
+    val random: State<Cocktails> = _random_cocktails
 
     // message d'erreur éventuel
     var errorMessage: String by mutableStateOf("")

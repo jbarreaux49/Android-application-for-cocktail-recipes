@@ -126,6 +126,7 @@ fun CreerProfil(
                 var id = Identifiant(identifiant = rvm.identifiant.value, mdp = rvm.password.value)
                 rvm.addIdentifiant(id)
                 if (rvm.verificationUser(rvm.identifiant.value, rvm.password.value)) {
+                    rvm.getFavwithID(rvm.idUser)
                     rvm.screenconnexion = false
                     rvm.screenfavoris = true
                     rvm.screencree_profil = false

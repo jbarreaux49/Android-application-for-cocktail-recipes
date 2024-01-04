@@ -35,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.appapi.data.dao.TacDao
 import com.example.appapi.data.repository.TacRepository
 import com.example.appapi.ui.components.screens.Home
+import com.example.appapi.ui.components.screens.ShowEcranFavoris
 import com.example.appapi.ui.components.screens.ShowEcranProfil
 import com.example.appapi.ui.components.screens.ShowRegisterScreen
 import com.example.appapi.ui.theme.AppAPITheme

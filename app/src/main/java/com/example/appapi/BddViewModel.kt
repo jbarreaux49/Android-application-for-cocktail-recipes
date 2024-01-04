@@ -31,7 +31,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
 
 
 
-    //Vérification des variables intermediaire
+    //Vérification des variables intermediaires
 
     //Vérification pour la création de profil
     var isEnabledRegisterButtonCreer: MutableState<Boolean> = mutableStateOf(false)
@@ -43,7 +43,8 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
     var connecte: Boolean=false
 
     //Liste des fav du profil actuel
-    var ListeFav: List<Fav> = emptyList()
+    var ListeFav by mutableStateOf(emptyList<Fav>())
+    var ListeFavMutable by mutableStateOf(emptyList<Fav>())
 
     //Permet de choisir entre écran favoris/connexion/création de profil
     var screenconnexion by mutableStateOf(true)
@@ -60,6 +61,15 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
     init {
         Log.d("JB", "initialisation")
     }
+
+    fun filterListeFavMutable() {
+        ListeFavMutable = ListeFavMutable.toMutableList().apply {
+            removeAll { favMutable ->
+                ListeFav.any { fav -> fav.id == favMutable.id }
+            }
+        }
+    }
+
 
     //Va permettre de cliquer sur le bouton de création de profil
     private fun shouldEnabledRegisterButtonCreer() {
@@ -109,6 +119,9 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
         confirmpasswordErrMsg.value=""
         identifiantErrMsg.value=""
         passwordErrMsg.value=""
+
+        ListeFav = emptyList()
+        ListeFavMutable = emptyList()
     }
 
     //Condition sur le textfield du password
@@ -157,7 +170,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
         repository.addIdentifiantToRoom(identifiant)
     }
 
-    //Qaund on souhaite ajouter un favoris dans la liste d'un utilisateur
+    //Quand on souhaite ajouter un favoris dans la liste d'un utilisateur
     suspend fun addFav(fav:Fav){
         repository.addFav(fav)
     }
@@ -174,9 +187,9 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
         }
     }
 
-    //Fonction a appellé quand l'utilsateur veut se connecter
-    //Elle va vérifier si le couple identifiant motdepasse existe dans la base de donnée. Si oui elle connecte l'utilistaeur en modifiant la variable id (va donner l'id de l'user)
-    //Et va également modifier le boolean connecte qui va nous dire si on a actuellement quelque'un de connecter ou non
+    // Fonction à appeler lorsque l'utilisateur veut se connecter
+    // Elle va vérifier si le couple identifiant/mot de passe existe dans la base de données. Si oui, elle connecte l'utilisateur en modifiant la variable 'id' (elle va donner l'id de l'utilisateur)
+    // Elle va également modifier le booléen 'connecte' qui va nous dire si quelqu'un est actuellement connecté ou non.
     suspend fun verificationUser(id: String, password: String): Boolean {
         var verif = repository.verificationUser(id,password)
         if(verif!=null) {
@@ -191,7 +204,8 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
 
     //Obtenir tous les favoris d'un utilisateur
     suspend fun getFavwithID(id: Int){
-        ListeFav=repository.getFavwithIDFromRoom(id)
+        val ListeFavbis=repository.getFavwithIDFromRoom(id)
+        ListeFav=ListeFavbis
     }
 
     class BddViewModelFactory(private val repository: TacRepository) : ViewModelProvider.Factory {

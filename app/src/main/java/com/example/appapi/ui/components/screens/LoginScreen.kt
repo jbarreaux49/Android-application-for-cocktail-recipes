@@ -151,6 +151,7 @@ fun ButtonConnexion(
                 if (rvm.verificationUser(rvm.identifiant.value, rvm.password.value)) {
                     Log.d("JB", "Fav ID: ${rvm.idUser}")
                     rvm.register()
+                    rvm.getFavwithID(rvm.idUser)
                     rvm.screenconnexion=false
                     rvm.screenfavoris=true
                     rvm.screencree_profil=false
@@ -168,32 +169,6 @@ fun ButtonConnexion(
         Text("Connexion")
     }
 }
-
-@Composable
-private fun ShowButton3(
-    rvm: BddViewModel,
-    context: Context,
-) {
-    val coroutineScope = rememberCoroutineScope()
-
-    Button(
-        onClick = {
-            if (rvm.allowaddfav()) {
-                coroutineScope.launch {
-                    val randomSuffix = (0..9999).random()
-                    val cocktail = "ALCOOOOOOL$randomSuffix"
-
-                    var fav = Fav(id = rvm.idUser, cokctail = cocktail)
-                    rvm.addFav(fav)
-                }
-            }
-        },
-        enabled = true, // Condition pour activer ou désactiver le bouton
-    ) {
-        Text("Insertion d'un cocktail avec id de user")
-    }
-}
-
 
 
 

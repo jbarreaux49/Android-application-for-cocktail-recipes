@@ -202,8 +202,10 @@ fun highlightedCocktail(viewModel: CocktailsViewModel) {
         )
         Spacer(modifier = Modifier.size(10.dp))
         val cocktail = viewModel.random
-        Log.d("SAM", "Image URL: ${cocktail?.idDrink}")
-        bigCard(cocktail?.strImageSource, "textName", "textCategory", 2, "da-te-date")
+        val firstCocktail = cocktail.value.drinks.firstOrNull()
+        val firstCocktail_string = firstCocktail?.strDrinkThumb
+        val firstCokctail_preview= "$firstCocktail_string/preview" ?: ""
+        bigCard(firstCokctail_preview, "textName", "textCategory", 2, "da-te-date")
     }
 }
 

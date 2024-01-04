@@ -7,10 +7,10 @@ import com.example.appapi.Utils.Companion.FAV_TABLE
 
 @Entity(
     tableName = FAV_TABLE,
-    primaryKeys = ["id", "cokctail"],
-    indices = [Index(value = ["id", "cokctail"], unique = true)]
+    primaryKeys = ["id", "id_cocktail"],
+    indices = [Index(value = ["id", "id_cocktail"], unique = true)]
 )
 data class Fav(
     val id: Int,
-    val cokctail: String
+    val id_cocktail: Int
 )
