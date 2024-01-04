@@ -34,8 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -45,9 +48,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true)
@@ -145,52 +151,16 @@ fun stars(size : Dp, coloring : Int, color: Color){
 
 @Preview(showBackground = true)
 @Composable
-fun largeCard(/*viewModel: CocktailsViewModel*/){
-    val configuration = LocalConfiguration.current
-    val screenWidth: Dp = configuration.screenWidthDp.dp
-
-    Column(
-        modifier = Modifier
-            .border(
-                BorderStroke(1.dp, Color(231, 231, 231)),
-                shape = RoundedCornerShape(18.dp)
+fun accountName(){//If not connected, show application name
+    Column {
+        Text(
+            text = "sipology",
+            style = TextStyle(
+                color= accentColor,
+                fontFamily = FontFamily(Font(R.font.sfpro)),
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 25.sp
             )
-            .fillMaxWidth()
-            .shadow(5.dp, RoundedCornerShape(18.dp))
-            .background(Color.White, RoundedCornerShape(18.dp))
-    ) {
-        /*val cocktailsState = viewModel._random
-        val firstCocktail = cocktailsState.value.drinks.firstOrNull()
-        if (firstCocktail != null) {
-            viewModel.CocktailItem(firstCocktail.strDrinkThumb, screenWidth)
-        }*/
-        //Text
-        Column(
-            modifier = Modifier.padding(
-                horizontal = 40.dp,
-                vertical = 10.dp
-            )
-        ) {
-            Text(
-                text = "Christmas Mojito",
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = "Cocktail glass",
-                style = MaterialTheme.typography.bodyLarge)
-            Row (
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                stars(29.dp, 2, accentColor)
-                Text(
-                    text = "15-10-2022",
-                    color = Color.Gray
-                )
-            }
-        }
-
+        )
     }
 }
-

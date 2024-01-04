@@ -53,6 +53,7 @@ import com.example.appapi.Cocktail
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
+import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
 import com.example.appapi.ui.components.stars
 import com.example.appapi.ui.theme.AppAPITheme
@@ -84,24 +85,6 @@ fun HomePreview() {
     val fakeViewModel = CocktailsViewModel()
     Home(navController = rememberNavController(), viewModel = fakeViewModel)
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true)
-@Composable
-fun accountName(){//If not connected, show application name
-    Column {
-        Text(
-            text = "sipology",
-            style = TextStyle(
-                color= accentColor,
-                fontFamily = FontFamily(Font(R.font.sfpro)),
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 25.sp
-            )
-        )
-    }
-}
-
 
 @Preview(showBackground = true)
 @Composable
@@ -220,7 +203,7 @@ fun highlightedCocktail(viewModel: CocktailsViewModel) {
         Spacer(modifier = Modifier.size(10.dp))
         val cocktail = viewModel.random
         Log.d("SAM", "Image URL: ${cocktail?.idDrink}")
-        bigCard(cocktail?.strImageSource, "textName", "textCategory", 2)
+        bigCard(cocktail?.strImageSource, "textName", "textCategory", 2, "da-te-date")
     }
 }
 
@@ -231,11 +214,12 @@ fun bigCardPreview(){
     var textName = "Christmas Mojito"
     var textCategory = "Cocktail glass"
     var difficulty = 2
-    bigCard(imageUrl = imageUrl, textName = textName, textCategory = textCategory, difficulty = difficulty)
+    var date = "15-10-2022"
+    bigCard(imageUrl = imageUrl, textName = textName, textCategory = textCategory, difficulty = difficulty, date = date)
 }
 
 @Composable
-fun bigCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int) {
+fun bigCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
 
@@ -291,7 +275,7 @@ fun bigCard(imageUrl : String?, textName : String, textCategory : String, diffic
             ) {
                 stars(29.dp, 2, accentColor)
                 Text(
-                    text = "15-10-2022",
+                    text = date,
                     color = Color.Gray
                 )
             }

@@ -1,20 +1,47 @@
 package com.example.appapi.ui.components.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.example.appapi.BddViewModel
 import com.example.appapi.CocktailsViewModel
+import com.example.appapi.R
+import com.example.appapi.accentColor
+import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
+import com.example.appapi.ui.components.stars
 
 @Composable
 fun Search(navController: NavHostController, viewModel: CocktailsViewModel){
@@ -31,8 +58,7 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel){
             searchBar()
             Spacer(modifier = Modifier.size(space))
             Spacer(modifier = Modifier.size(space))
-            //TODO Faire la suite
-            //feed(viewModel = viewModel)
+            feed(viewModel = viewModel, isGrid = true)
         }
     }
 }
@@ -41,6 +67,88 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel){
 @Composable
 fun SearchPreview() {
     val fakeViewModel = CocktailsViewModel()
-    Home(navController = rememberNavController(), viewModel = fakeViewModel)
+    Search(navController = rememberNavController(), viewModel = fakeViewModel)
 }
 
+//TODO Move feed and card into shared after built
+@Composable
+fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
+    //TODO Construct the feed
+}
+
+//TODO Modify the card
+@Composable
+fun smallCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
+    val configuration = LocalConfiguration.current
+    val screenWidth: Dp = configuration.screenWidthDp.dp
+
+    Column(
+        modifier = Modifier
+            .border(
+                BorderStroke(1.dp, Color(231, 231, 231)),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .fillMaxWidth(1f)
+            .shadow(5.dp, RoundedCornerShape(18.dp))
+            .background(Color.White, RoundedCornerShape(18.dp))
+    ) {
+        //The image
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(imageUrl)
+                .crossfade(true)
+                .build(),
+            placeholder = painterResource(R.drawable.search),
+            contentDescription = stringResource(R.string.app_name),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .border(
+                    BorderStroke(1.dp, Color(231, 231, 231)),
+                    shape = RoundedCornerShape(18.dp)
+                )
+                .fillMaxWidth(1f)
+                .height(screenWidth)
+                .shadow(5.dp, RoundedCornerShape(18.dp))
+                .background(Color.White, RoundedCornerShape(18.dp)),
+        )
+
+        Column(
+            modifier = Modifier.padding(
+                horizontal = 40.dp,
+                vertical = 10.dp
+            )
+        ) {
+            Text(
+                text = textName,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = textCategory,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                stars(29.dp, 2, accentColor)
+                Text(
+                    text = date,
+                    color = Color.Gray
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 383)
+@Composable
+fun smallCardPreview(){
+    var imageUrl = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview"
+    var textName = "Christmas Mojito"
+    var textCategory = "Cocktail glass"
+    var difficulty = 2
+    var date = "15-10-2022"
+    smallCard(imageUrl = imageUrl, textName = textName, textCategory = textCategory, difficulty = difficulty, date= date)
+}
