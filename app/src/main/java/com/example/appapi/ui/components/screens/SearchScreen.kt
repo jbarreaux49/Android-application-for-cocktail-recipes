@@ -8,16 +8,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -31,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
@@ -70,20 +75,38 @@ fun SearchPreview() {
     Search(navController = rememberNavController(), viewModel = fakeViewModel)
 }
 
-//TODO Move feed and card into shared after built
+//TODO Replace smallCardPreview with smallCardPreview + data and use lazy column
 @Composable
 fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
-    //TODO Construct the feed
+    Column {
+        Row (horizontalArrangement = Arrangement.SpaceEvenly){
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    //.background(Color.Yellow)
+            ){
+                smallCardPreview()
+            }
+            Spacer(modifier = Modifier.fillMaxSize(0.03f))
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    //.background(Color.Red)
+            ){
+                smallCardPreview()
+            }
+        }
+    }
 }
 
-//TODO Modify the card
 @Composable
-fun smallCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
+fun smallCard(modifier:Modifier = Modifier, imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
+    val fontSize = 12.sp
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .border(
                 BorderStroke(1.dp, Color(231, 231, 231)),
                 shape = RoundedCornerShape(18.dp)
@@ -106,45 +129,52 @@ fun smallCard(imageUrl : String?, textName : String, textCategory : String, diff
                     BorderStroke(1.dp, Color(231, 231, 231)),
                     shape = RoundedCornerShape(18.dp)
                 )
-                .fillMaxWidth(1f)
-                .height(screenWidth)
+                .aspectRatio(0.88f)
                 .shadow(5.dp, RoundedCornerShape(18.dp))
                 .background(Color.White, RoundedCornerShape(18.dp)),
         )
 
         Column(
             modifier = Modifier.padding(
-                horizontal = 40.dp,
-                vertical = 10.dp
+                start = 10.dp,
+                end = 10.dp,
+                top = 10.dp,
+                bottom = 2.dp
             )
         ) {
             Text(
                 text = textName,
                 fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
+                fontSize = fontSize
             )
             Text(
                 text = textCategory,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
+                fontSize = fontSize
             )
+            Spacer(modifier = Modifier.size(5.dp))
+            stars(16.dp, 2, accentColor)
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
             ) {
-                stars(29.dp, 2, accentColor)
                 Text(
                     text = date,
-                    color = Color.Gray
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.Gray,
+                    fontSize = fontSize.times(0.8),
                 )
             }
+
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 383)
+@Preview(showBackground = true, widthDp = 177)
 @Composable
-fun smallCardPreview(){
+fun smallCardPreview(modifier : Modifier = Modifier){
     var imageUrl = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview"
     var textName = "Christmas Mojito"
     var textCategory = "Cocktail glass"

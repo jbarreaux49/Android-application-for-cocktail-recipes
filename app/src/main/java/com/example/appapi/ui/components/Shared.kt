@@ -140,11 +140,14 @@ fun stars(size : Dp, coloring : Int, color: Color){
                 contentDescription = null,
                 modifier = Modifier.size(size),
                 tint = color)
+            Spacer(modifier = Modifier.width(size.times(0.2f)))
         }
         repeat((5-coloring)){
             Icon(painter = painterResource(id = R.drawable.star) ,
                 contentDescription = null,
-                modifier = Modifier.size(size))
+                modifier = Modifier.size(size),
+                tint = Color.Gray)
+            Spacer(modifier = Modifier.width(size.times(0.2f)))
         }
     }
 }

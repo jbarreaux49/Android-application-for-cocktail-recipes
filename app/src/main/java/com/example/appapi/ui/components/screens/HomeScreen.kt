@@ -224,6 +224,7 @@ fun bigCardPreview(){
 fun bigCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
+    val fontSize = 20.sp
 
     Column(
         modifier = Modifier
@@ -264,10 +265,12 @@ fun bigCard(imageUrl : String?, textName : String, textCategory : String, diffic
             Text(
                 text = textName,
                 fontWeight = FontWeight.Bold,
+                fontSize = fontSize,
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
                 text = textCategory,
+                fontSize = fontSize,
                 style = MaterialTheme.typography.bodyLarge
             )
             Row(
@@ -278,7 +281,9 @@ fun bigCard(imageUrl : String?, textName : String, textCategory : String, diffic
                 stars(29.dp, 2, accentColor)
                 Text(
                     text = date,
-                    color = Color.Gray
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.Gray,
+                    fontSize = fontSize.times(0.8),
                 )
             }
         }
