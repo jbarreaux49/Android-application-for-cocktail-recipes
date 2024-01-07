@@ -2,6 +2,7 @@ package com.example.appapi
 
 import android.util.Log
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,7 +45,6 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
 
     //Liste des fav du profil actuel
     var ListeFav by mutableStateOf(emptyList<Fav>())
-    var ListeFavMutable by mutableStateOf(emptyList<Fav>())
 
     //Permet de choisir entre écran favoris/connexion/création de profil
     var screenconnexion by mutableStateOf(true)
@@ -60,14 +60,6 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
 
     init {
         Log.d("JB", "initialisation")
-    }
-
-    fun filterListeFavMutable() {
-        ListeFavMutable = ListeFavMutable.toMutableList().apply {
-            removeAll { favMutable ->
-                ListeFav.any { fav -> fav.id == favMutable.id }
-            }
-        }
     }
 
 
@@ -121,7 +113,6 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
         passwordErrMsg.value=""
 
         ListeFav = emptyList()
-        ListeFavMutable = emptyList()
     }
 
     //Condition sur le textfield du password
@@ -157,7 +148,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
     }
 
     //Pour vérifier si quelqu'un est connecté avant d'ajouter un favoris
-    fun allowaddfav(): Boolean{
+    fun allowaddfav(): Boolean {
         if(idUser!=-1) {
             return true
         }
@@ -173,6 +164,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
     //Quand on souhaite ajouter un favoris dans la liste d'un utilisateur
     suspend fun addFav(fav:Fav){
         repository.addFav(fav)
+        getFavwithID(idUser)
     }
 
     //On regarde s'il existe déjà un utilisateur avec un identifiant

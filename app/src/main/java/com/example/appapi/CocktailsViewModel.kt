@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -27,16 +28,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import kotlinx.coroutines.delay
+
 
 
 class CocktailsViewModel : ViewModel() {
     // les données reçues de l'API
-    private val _cocktails = mutableStateOf(Cocktails(listOf()))
+    val _cocktails = mutableStateOf(Cocktails(listOf()))
     private val _random_cocktails= mutableStateOf(Cocktails(listOf()))
 
     // les données exposées à l'IHM
     val cocktails: State<Cocktails> = _cocktails
     val random: State<Cocktails> = _random_cocktails
+
 
     // message d'erreur éventuel
     var errorMessage: String by mutableStateOf("")
@@ -49,40 +53,17 @@ class CocktailsViewModel : ViewModel() {
         Log.d("JB", "oui")
         //generiquefunction("margarita", "getCocktailsbyName")
         generiquefunction("rien","randomCocktail")
-        val test  = _random_cocktails.value.drinks.firstOrNull()
-        Log.d("SAM", "Valeur : ${_random_cocktails.value.drinks.firstOrNull()}")
-        //generiquefunction("A","getCocktailsbyFirstLetter")
+        //val test  = _random_cocktails.value.drinks.firstOrNull()
+        //Log.d("SAM", "Valeur : ${_random_cocktails.value.drinks.firstOrNull()}")
+        generiquefunction("A","getCocktailsbyFirstLetter")
         //generiquefunction("123","searchIngredientByName")
-        //generiquefunction("456","fullCocktailById")
+        //generiquefunction("M","getCocktailsbyFirstLetter")
     }
 
-//    @Composable
-//    fun CocktailItem(cocktail: String?, screenWidth: Dp) {
-//        val imageUrl = "$cocktail/preview" ?: ""
-//        Log.d("CocktailItem", "Image URL: $imageUrl")
-//        AsyncImage(
-//            model = ImageRequest.Builder(LocalContext.current)
-//                .data(imageUrl)
-//                .crossfade(true)
-//                .build(),
-//            placeholder = painterResource(R.drawable.search),
-//            contentDescription = stringResource(R.string.app_name),
-//            contentScale = ContentScale.Crop,
-//            modifier = Modifier
-//                .border(
-//                    BorderStroke(1.dp, Color(231, 231, 231)),
-//                    shape = RoundedCornerShape(18.dp)
-//                )
-//                .fillMaxWidth(1f)
-//                .height(screenWidth)
-//                .shadow(5.dp, RoundedCornerShape(18.dp))
-//                .background(Color.White, RoundedCornerShape(18.dp)),
-//        )
-//    }
 
 
 
-    private fun generiquefunction(name: String,fonctionName : String) {
+    fun generiquefunction(name: String,fonctionName : String) {
         isLoading.value = true // Définissez isLoading sur true pour afficher l'indicateur de chargement
         viewModelScope.launch {
             val apiService = APIService.retrofitCocktailsService
