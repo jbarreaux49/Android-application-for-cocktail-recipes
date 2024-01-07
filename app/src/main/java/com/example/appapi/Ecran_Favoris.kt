@@ -43,7 +43,6 @@ import com.example.appapi.accentColor
 import com.example.appapi.data.model.Fav
 import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
-import com.example.appapi.ui.components.smallCard
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -94,7 +93,7 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
                                                 imageUrl = rvm.ListeFav[index].adresseimage,
                                                 textName = rvm.ListeFav[index].name,
                                                 textCategory = rvm.ListeFav[index].categorie,
-                                                difficulty = rvm.ListeFav[index+1].difficulte,
+                                                difficulty = rvm.ListeFav[index].difficulte,
                                                 date = rvm.ListeFav[index].date
                                             )
 

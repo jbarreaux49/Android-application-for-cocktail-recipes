@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.appapi.BddViewModel
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
@@ -152,18 +153,31 @@ fun stars(size : Dp, coloring : Int, color: Color){
     }
 }
 
-@Preview(showBackground = true)
+//@Preview(showBackground = true)
 @Composable
-fun accountName(){//If not connected, show application name
+fun accountName(rvm: BddViewModel?){//If not connected, show application name
     Column {
-        Text(
-            text = "sipology",
-            style = TextStyle(
-                color= accentColor,
-                fontFamily = FontFamily(Font(R.font.sfpro)),
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 25.sp
+        if (rvm != null) {
+            Text(
+                text = rvm.cocktailUser.name,
+                style = TextStyle(
+                    color= accentColor,
+                    fontFamily = FontFamily(Font(R.font.sfpro)),
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 25.sp
+                )
             )
-        )
+        }
+        else {
+            Text(
+                text = "sipology",
+                style = TextStyle(
+                    color= accentColor,
+                    fontFamily = FontFamily(Font(R.font.sfpro)),
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 25.sp
+                )
+            )
+        }
     }
 }

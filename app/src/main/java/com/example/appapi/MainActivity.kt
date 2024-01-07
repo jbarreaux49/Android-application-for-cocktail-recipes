@@ -32,9 +32,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.appapi.data.dao.TacDao
-import com.example.appapi.data.repository.TacRepository
 import com.example.appapi.ui.components.screens.Home
+import com.example.appapi.ui.components.screens.Search
 import com.example.appapi.ui.components.screens.ShowEcranFavoris
 import com.example.appapi.ui.components.screens.ShowEcranProfil
 import com.example.appapi.ui.components.screens.ShowRegisterScreen
@@ -89,10 +88,10 @@ fun App(
             startDestination = startDestination
         ){
             composable("home"){
-                Home(navController,viewModel)
+                Home(navController,viewModel,bddViewModel)
             }
             composable("search"){
-                //TODO Mettre l'ecran
+                Search(navController, viewModel = viewModel , rvm = bddViewModel)
             }
             composable("favorites"){
                 if(bddViewModel.screencree_profil) {
@@ -100,7 +99,7 @@ fun App(
                 }else if(bddViewModel.screenconnexion) {
                     ShowRegisterScreen(rvm = bddViewModel)
                 }else if(bddViewModel.screenfavoris) {
-                    ShowEcranFavoris(rvm = bddViewModel)
+                    ShowEcranFavoris(rvm = bddViewModel,viewModel)
                 }
             }
         }
@@ -125,7 +124,7 @@ fun HomePreview(){
             startDestination = startDestination
         ){
             composable("home"){
-                Home(navController,viewModel)
+                Home(navController,viewModel,null)
             }
         }
     }

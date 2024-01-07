@@ -1,7 +1,6 @@
 package com.example.appapi.ui.components.screens
 
 import android.util.Log
-import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,11 +19,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -34,20 +31,15 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.example.appapi.App
 import com.example.appapi.BddViewModel
 import com.example.appapi.Cocktail
 import com.example.appapi.CocktailsViewModel
@@ -59,7 +51,7 @@ import com.example.appapi.ui.components.stars
 import com.example.appapi.ui.theme.AppAPITheme
 
 @Composable
-fun Home(navController: NavHostController, viewModel: CocktailsViewModel){
+fun Home(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel?){
     val space = 10.dp
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -69,7 +61,7 @@ fun Home(navController: NavHostController, viewModel: CocktailsViewModel){
             modifier = Modifier
                 .fillMaxWidth(0.95f)
         ) {
-            accountName()
+            accountName(rvm)
             searchBar()
             Spacer(modifier = Modifier.size(space))
             categories()
@@ -83,7 +75,7 @@ fun Home(navController: NavHostController, viewModel: CocktailsViewModel){
 @Composable
 fun HomePreview() {
     val fakeViewModel = CocktailsViewModel()
-    Home(navController = rememberNavController(), viewModel = fakeViewModel)
+    Home(navController = rememberNavController(), viewModel = fakeViewModel,null)
 }
 
 @Preview(showBackground = true)
@@ -205,7 +197,9 @@ fun highlightedCocktail(viewModel: CocktailsViewModel) {
         val firstCocktail = cocktail.value.drinks.firstOrNull()
         val firstCocktail_string = firstCocktail?.strDrinkThumb
         val firstCokctail_preview= "$firstCocktail_string/preview" ?: ""
-        bigCard(firstCokctail_preview, "textName", "textCategory", 2, "da-te-date")
+        if (firstCocktail != null) {
+            bigCard(firstCokctail_preview, firstCocktail.strDrink, "${firstCocktail.strCategory}", 2, "${firstCocktail.dateModified}")
+        }
     }
 }
 
@@ -221,7 +215,7 @@ fun bigCardPreview(){
 }
 
 @Composable
-fun bigCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
+fun bigCard(imageUrl: String?, textName: String, textCategory: String, difficulty: Int, date: String) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
     val fontSize = 20.sp
@@ -233,34 +227,37 @@ fun bigCard(imageUrl : String?, textName : String, textCategory : String, diffic
                 shape = RoundedCornerShape(18.dp)
             )
             .fillMaxWidth()
+            .fillMaxHeight(0.9f)
             .shadow(5.dp, RoundedCornerShape(18.dp))
             .background(Color.White, RoundedCornerShape(18.dp))
     ) {
         //The image
-        AsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(imageUrl)
-                .crossfade(true)
-                .build(),
-            placeholder = painterResource(R.drawable.search),
-            contentDescription = stringResource(R.string.app_name),
-            contentScale = ContentScale.Crop,
+        Box(
             modifier = Modifier
                 .border(
                     BorderStroke(1.dp, Color(231, 231, 231)),
                     shape = RoundedCornerShape(18.dp)
                 )
-                .fillMaxWidth(1f)
-                .height(screenWidth)
-                .shadow(5.dp, RoundedCornerShape(18.dp))
-                .background(Color.White, RoundedCornerShape(18.dp)),
-        )
+                .fillMaxWidth()
+                .weight(1f) // Utiliser weight au lieu de height
+        ) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(imageUrl)
+                    .crossfade(true)
+                    .build(),
+                placeholder = painterResource(R.drawable.search),
+                contentDescription = stringResource(R.string.app_name),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+            )
+        }
 
         Column(
-            modifier = Modifier.padding(
-                horizontal = 40.dp,
-                vertical = 10.dp
-            )
+            modifier = Modifier
+                .padding(horizontal = 40.dp, vertical = 10.dp)
+                .fillMaxWidth()
         ) {
             Text(
                 text = textName,
@@ -274,7 +271,9 @@ fun bigCard(imageUrl : String?, textName : String, textCategory : String, diffic
                 style = MaterialTheme.typography.bodyLarge
             )
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {

@@ -34,11 +34,11 @@ import kotlinx.coroutines.delay
 
 class CocktailsViewModel : ViewModel() {
     // les données reçues de l'API
-    val _cocktails = mutableStateOf(Cocktails(listOf()))
+    var _cocktails = mutableStateOf(Cocktails(listOf()))
     private val _random_cocktails= mutableStateOf(Cocktails(listOf()))
 
     // les données exposées à l'IHM
-    val cocktails: State<Cocktails> = _cocktails
+    var cocktails: State<Cocktails> = _cocktails
     val random: State<Cocktails> = _random_cocktails
 
 

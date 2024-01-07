@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +46,7 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.appapi.BddViewModel
+import com.example.appapi.Cocktail
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
@@ -52,7 +55,7 @@ import com.example.appapi.ui.components.searchBar
 import com.example.appapi.ui.components.stars
 
 @Composable
-fun Search(navController: NavHostController, viewModel: CocktailsViewModel){
+fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: BddViewModel?){
     val space = 10.dp
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -61,8 +64,9 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel){
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
+                .verticalScroll(rememberScrollState())
         ) {
-            accountName()
+            accountName(rvm)
             searchBar()
             Spacer(modifier = Modifier.size(space))
             feed(viewModel = viewModel, isGrid = true)
@@ -74,7 +78,7 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel){
 @Composable
 fun SearchPreview() {
     val fakeViewModel = CocktailsViewModel()
-    Search(navController = rememberNavController(), viewModel = fakeViewModel)
+    Search(navController = rememberNavController(), viewModel = fakeViewModel,null)
 }
 
 //TODO Move it to Shared when design is finished
@@ -82,34 +86,60 @@ fun SearchPreview() {
 @Composable
 fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
     //Grid view
-    Column {
-        Row (){
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    //.background(Color.Yellow)
-            ){
-                smallCardPreview()
+
+    viewModel.cocktails.value.drinks.forEachIndexed { index, cocktail ->
+        var size = 1f
+        if (index % 2 == 0) {
+            if (index + 1 < viewModel.cocktails.value.drinks.size) {
+                size = 1f
+            } else {
+                size = 0.5f
             }
-            Spacer(modifier = Modifier.width(10.dp))
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    //.background(Color.Red)
-            ){
-                smallCardPreview()
+            Column {
+                Row() {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                        //.background(Color.Yellow)
+                    ) {
+                        smallCard(
+                            "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
+                            textName = viewModel.cocktails.value.drinks[index].strDrink,
+                            textCategory = "${viewModel.cocktails.value.drinks[index].strCategory}",
+                            difficulty = 0,
+                            date = "${viewModel.cocktails.value.drinks[index].dateModified}"
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    if (index + 1 < viewModel.cocktails.value.drinks.size) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                            //.background(Color.Red)
+                        ) {
+                            smallCard(
+                                "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
+                                textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
+                                textCategory = "${viewModel.cocktails.value.drinks[index + 1].strCategory}",
+                                difficulty = 0,
+                                date = "${viewModel.cocktails.value.drinks[index + 1].dateModified}"
+                            )
+                        }
+                    }
+                }
             }
+            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 
-    Spacer(modifier = Modifier.height(10.dp))
-
     //List view
+    /*
     Column {
         largeCardPreview()
         Spacer(modifier = Modifier.height(10.dp))
         largeCardPreview()
     }
+     */
 }
 
 @Composable
