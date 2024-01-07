@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -62,7 +65,6 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel){
             accountName()
             searchBar()
             Spacer(modifier = Modifier.size(space))
-            Spacer(modifier = Modifier.size(space))
             feed(viewModel = viewModel, isGrid = true)
         }
     }
@@ -75,11 +77,13 @@ fun SearchPreview() {
     Search(navController = rememberNavController(), viewModel = fakeViewModel)
 }
 
+//TODO Move it to Shared when design is finished
 //TODO Replace smallCardPreview with smallCardPreview + data and use lazy column
 @Composable
 fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
+    //Grid view
     Column {
-        Row (horizontalArrangement = Arrangement.SpaceEvenly){
+        Row (){
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -87,7 +91,7 @@ fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
             ){
                 smallCardPreview()
             }
-            Spacer(modifier = Modifier.fillMaxSize(0.03f))
+            Spacer(modifier = Modifier.width(10.dp))
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -97,16 +101,25 @@ fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
             }
         }
     }
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    //List view
+    Column {
+        largeCardPreview()
+        Spacer(modifier = Modifier.height(10.dp))
+        largeCardPreview()
+    }
 }
 
 @Composable
-fun smallCard(modifier:Modifier = Modifier, imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
+fun smallCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
     val fontSize = 12.sp
 
     Column(
-        modifier = modifier
+        modifier = Modifier
             .border(
                 BorderStroke(1.dp, Color(231, 231, 231)),
                 shape = RoundedCornerShape(18.dp)
@@ -174,11 +187,116 @@ fun smallCard(modifier:Modifier = Modifier, imageUrl : String?, textName : Strin
 
 @Preview(showBackground = true, widthDp = 177)
 @Composable
-fun smallCardPreview(modifier : Modifier = Modifier){
+fun smallCardPreview(){
     var imageUrl = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview"
     var textName = "Christmas Mojito"
     var textCategory = "Cocktail glass"
     var difficulty = 2
     var date = "15-10-2022"
     smallCard(imageUrl = imageUrl, textName = textName, textCategory = textCategory, difficulty = difficulty, date= date)
+}
+
+@Composable
+fun largeCard(imageUrl : String?, textName : String, textCategory : String, textIngredients : String = "", difficulty : Int, date: String) {
+    val configuration = LocalConfiguration.current
+    val screenWidth: Dp = configuration.screenWidthDp.dp
+    val fontSize = 12.sp
+
+    Box(
+        modifier = Modifier
+            .border(
+                BorderStroke(1.dp, Color(231, 231, 231)),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .shadow(5.dp, RoundedCornerShape(18.dp))
+            .background(Color.White)
+            .aspectRatio(1.77f)
+    ) {
+        Row {
+            //The image
+            Box(
+                modifier = Modifier
+                    .border(
+                        BorderStroke(1.dp, Color(231, 231, 231)),
+                        shape = RoundedCornerShape(18.dp)
+                    )
+                    .shadow(5.dp, RoundedCornerShape(18.dp))
+                    .background(Color.White, RoundedCornerShape(18.dp))
+                    .weight(2f)
+            ) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(imageUrl)
+                        .crossfade(true)
+                        .build(),
+                    placeholder = painterResource(R.drawable.search),
+                    contentDescription = stringResource(R.string.app_name),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            //Text
+            Column(
+                modifier = Modifier
+                    .padding(
+                        start = 10.dp,
+                        end = 10.dp,
+                        top = 10.dp,
+                        bottom = 2.dp
+                    )
+                    .fillMaxWidth(0.3f)
+            ) {
+                Text(
+                    text = textName,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = fontSize
+                )
+                Text(
+                    text = textCategory,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = fontSize
+                )
+                Spacer(modifier = Modifier.size(5.dp))
+                //Ingredients
+                Box(modifier = Modifier
+                    .fillMaxHeight(0.75f)
+                    .fillMaxWidth()){
+                    Text(
+                        text = textIngredients,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontSize = fontSize,
+                        lineHeight = 13.sp,
+                    )
+                }
+                Spacer(modifier = Modifier.size(5.dp))
+                stars(16.dp, 2, accentColor)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Text(
+                        text = date,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.Gray,
+                        fontSize = fontSize.times(0.8),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 361, heightDp = 203)
+@Composable
+fun largeCardPreview(){
+    var imageUrl = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview"
+    var textName = "Christmas Mojito"
+    var textCategory = "Cocktail glass"
+    var difficulty = 2
+    var date = "15-10-2022"
+    var textIngredients = "- Rhum\n- Lemon\n- Coke"
+    largeCard(imageUrl = imageUrl, textName = textName, textCategory = textCategory, textIngredients = textIngredients, difficulty = difficulty, date= date)
 }
