@@ -86,7 +86,6 @@ fun SearchPreview() {
 @Composable
 fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
     //Grid view
-
     viewModel.cocktails.value.drinks.forEachIndexed { index, cocktail ->
         var size = 1f
         if (index % 2 == 0) {

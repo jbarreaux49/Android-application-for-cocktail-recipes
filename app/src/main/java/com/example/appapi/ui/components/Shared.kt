@@ -1,12 +1,14 @@
 package com.example.appapi.ui.components
 
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,31 +57,59 @@ import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import java.util.Date
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.remember
+import androidx.compose.ui.modifier.modifierLocalConsumer
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 
-@OptIn(ExperimentalMaterial3Api::class)
+
+@OptIn(ExperimentalComposeUiApi::class)
 @Preview(showBackground = true)
 @Composable
 fun searchBar() {
     var search by rememberSaveable { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
+    var selectedFilter by remember { mutableStateOf("Filter") }
+    val contextForToast = LocalContext.current.applicationContext
+    val keyboard = LocalSoftwareKeyboardController.current
 
-    Row (
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    Row(
         modifier = Modifier
             .border(
                 BorderStroke(1.dp, Color(231, 231, 231)),
                 shape = RoundedCornerShape(8.dp)
             )
-            .height(54.dp),
+            .height(54.dp)
+            .clickable {
+                keyboardController?.hide()
+            },
         verticalAlignment = Alignment.CenterVertically
-    ){
+    ) {
         BasicTextField(
+            maxLines = 1,
             value = search,
+            keyboardOptions = KeyboardOptions.Default.copy(
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    keyboardController?.hide()
+                }
+            ),
             onValueChange = { search = it },
             textStyle = TextStyle(color = Color.Black),
             decorationBox = { innerTextField ->
                 Row {
                     Row(modifier = Modifier.padding(15.dp)) {
                         if (search.isEmpty()) {
-
                             Icon(
                                 painter = painterResource(id = R.drawable.search),
                                 modifier = Modifier.size(20.dp),
@@ -88,7 +118,6 @@ fun searchBar() {
                             )
                             Spacer(modifier = Modifier.size(4.dp))
                             Text("Search", color = Color.Gray)
-
                         } else {
                             innerTextField()
                         }
@@ -97,34 +126,62 @@ fun searchBar() {
             },
             modifier = Modifier.fillMaxWidth(0.65f)
         )
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(5.dp),
-            onClick = {
-                Log.d("TAG", "bouton ecran 1")
-            },
-            shape = RoundedCornerShape(5.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            contentPadding = PaddingValues(0.dp)
+
+        Box(
+            modifier=Modifier.padding(5.dp)
         ) {
-            Row (verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()){
-                Text(text = "Filters",
-                    fontSize = 15.sp,
-                    style = MaterialTheme.typography.bodyLarge)
-                Spacer(modifier = Modifier.size(4.dp))
-                Icon(painter = painterResource(id = R.drawable.chevron_bottom),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp))
+            Button(
+                onClick = {
+                    expanded = !expanded
+                },
+                shape = RoundedCornerShape(5.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = selectedFilter,
+                        fontSize = 15.sp,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Icon(
+                        painter = painterResource(id = R.drawable.chevron_bottom),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            if (expanded) {
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false } ,
+                    modifier = Modifier.fillMaxWidth(0.35f)
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("FirstLetter") },
+                        onClick = { Toast.makeText(contextForToast, "FirstLetter", Toast.LENGTH_SHORT).show()
+                            expanded = false
+                            search="FirstLetter:"}
+                    )
+                    DropdownMenuItem(
+                        text = { Text("By Glass") },
+                        onClick = { Toast.makeText(contextForToast, "By Glass", Toast.LENGTH_SHORT).show()
+                            expanded = false
+                            search="ByGlass:"}
+                    )
+                }
             }
         }
     }
-    notif(search)//Voir que ça fonctionne
-
+    notif(search)
 }
+
+
 
 @Composable
 fun notif(search: String){
