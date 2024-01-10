@@ -19,6 +19,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -48,7 +49,8 @@ class CocktailsViewModel : ViewModel() {
     // pour savoir si on doit afficher une attente ou non
     val isLoading: MutableState<Boolean> = mutableStateOf(false)
 
-    // au lancement on récupère les données de l'API
+    var text: MutableState<String> = mutableStateOf("")
+
     init {
         Log.d("JB", "oui")
         //generiquefunction("margarita", "getCocktailsbyName")
@@ -60,6 +62,27 @@ class CocktailsViewModel : ViewModel() {
         //generiquefunction("M","getCocktailsbyFirstLetter")
     }
 
+    fun splitStringByColon(input: String) {
+        val index = input.indexOf(':')
+        val firstPart = if (index != -1) input.substring(0, index) else input
+        val secondPart = if (index != -1 && index + 1 < input.length) input.substring(index + 1) else ""
+
+        if(firstPart=="Alcoholic") {
+            generiquefunction("Alcoholic","filterByalcoholic")
+        }
+        else if (firstPart=="Cofee/Tea") {
+            generiquefunction("Ordinary_Drink","filterByCategory")
+        }
+        else if (firstPart=="Soft") {
+            generiquefunction("Non_Alcoholic","filterByalcoholic")
+        }
+        else if(firstPart=="Shot") {
+            generiquefunction("Cocktail","filterByCategory")
+        }
+        else {
+            generiquefunction(firstPart,"getCocktailsbyFirstLetter")
+        }
+    }
 
 
 

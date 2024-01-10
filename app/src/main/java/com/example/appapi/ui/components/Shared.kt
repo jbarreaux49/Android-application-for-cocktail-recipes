@@ -47,23 +47,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
-
+import com.example.appapi.CocktailsViewModel
 
 @OptIn(ExperimentalComposeUiApi::class)
-//@Preview(showBackground = true)
 @Composable
-fun searchBar() {
-    var search by rememberSaveable { mutableStateOf("") }
-    var expanded by remember { mutableStateOf(false) }
-    var selectedFilter by remember { mutableStateOf("Filter") }
-    val contextForToast = LocalContext.current.applicationContext
-    var buttonWidth=0
-
+fun searchBar(cocktailsViewModel: CocktailsViewModel) {
 
     Row(
         modifier = Modifier
@@ -76,16 +70,17 @@ fun searchBar() {
     ) {
         BasicTextField(
             maxLines = 1,
-            value = search,
-            onValueChange = { search = it
+            value = cocktailsViewModel.text.value,
+            onValueChange = {
                 if (it.length <= 25) {
-                    search = it
-                } },
+                    cocktailsViewModel.text.value=it
+                }
+            },
             textStyle = TextStyle(color = Color.Black),
             decorationBox = { innerTextField ->
                 Row {
                     Row(modifier = Modifier.padding(15.dp)) {
-                        if (search.isEmpty()) {
+                        if (cocktailsViewModel.text.value.isEmpty()) {
                             Icon(
                                 painter = painterResource(id = R.drawable.search),
                                 modifier = Modifier.size(20.dp),
@@ -101,57 +96,33 @@ fun searchBar() {
                 }
             },
             modifier = Modifier
-                .fillMaxWidth(0.65f)
+                .fillMaxWidth(0.75f)
         )
-
-            Button(
-                onClick = {
-                    expanded = !expanded
-                },
-                shape = RoundedCornerShape(5.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                contentPadding = PaddingValues(0.dp),
+        Button(
+            onClick = {
+                cocktailsViewModel.splitStringByColon(cocktailsViewModel.text.value)
+            },
+            shape = RoundedCornerShape(5.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.padding(end = 5.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = selectedFilter,
-                        fontSize = 15.sp,
-                        style = MaterialTheme.typography.bodyLarge ,
-                    )
-                    Spacer(modifier = Modifier.size(4.dp))
-                    Icon(
-                        painter = painterResource(id = R.drawable.chevron_bottom),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                if (expanded) {
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false } ,
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("FirstLetter") },
-                            onClick = { Toast.makeText(contextForToast, "FirstLetter", Toast.LENGTH_SHORT).show()
-                                expanded = false
-                                search="FirstLetter:"}
-                        )
-                        DropdownMenuItem(
-                            text = { Text("By Glass") },
-                            onClick = { Toast.makeText(contextForToast, "By Glass", Toast.LENGTH_SHORT).show()
-                                expanded = false
-                                search="ByGlass:"}
-                        )
-                    }
-                }
+                Icon(
+                    painter = painterResource(id = R.drawable.search),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
-    notif(search)
+    }
+    notif(cocktailsViewModel.text.value)
 }
+
 
 
 

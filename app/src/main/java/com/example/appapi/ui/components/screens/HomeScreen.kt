@@ -23,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,9 +80,9 @@ fun Home(navController: NavHostController, viewModel: CocktailsViewModel, rvm: B
                 }
         ) {
             accountName(rvm)
-            searchBar()
+            searchBar(viewModel)
             Spacer(modifier = Modifier.size(space))
-            categories()
+            categories(viewModel)
             Spacer(modifier = Modifier.size(space))
             highlightedCocktail(viewModel = viewModel)
         }
@@ -95,9 +96,8 @@ fun HomePreview() {
     Home(navController = rememberNavController(), viewModel = fakeViewModel,null)
 }
 
-@Preview(showBackground = true)
 @Composable
-fun categories(){
+fun categories(viewModel: CocktailsViewModel){
     val spaceBetween = 10.dp
     val fontSize = 18.sp
     Column (){
@@ -111,6 +111,7 @@ fun categories(){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Alcoholic"))
+                    viewModel.text.value="Alcoholic:"
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(245,187,65)),
@@ -131,6 +132,7 @@ fun categories(){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Coffe/Tea"))
+                    viewModel.text.value="Cofee/Tea:"
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(102,190,85)),
@@ -159,6 +161,7 @@ fun categories(){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Soft"))
+                    viewModel.text.value="Soft:"
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(111,197,235)),
@@ -179,6 +182,7 @@ fun categories(){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Shot"))
+                    viewModel.text.value="Shot:"
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),

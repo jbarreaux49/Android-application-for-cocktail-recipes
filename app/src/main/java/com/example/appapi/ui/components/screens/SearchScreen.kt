@@ -80,7 +80,7 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: 
                 }
         ) {
             accountName(rvm)
-            searchBar()
+            searchBar(viewModel)
             Spacer(modifier = Modifier.size(space))
             feed(viewModel = viewModel, isGrid = true)
         }
@@ -107,7 +107,7 @@ fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
             } else {
                 size = 0.5f
             }
-            Column {
+            Column(modifier = Modifier.fillMaxWidth(size)) {
                 Row() {
                     Box(
                         modifier = Modifier
