@@ -1,5 +1,6 @@
 package com.example.appapi.ui.components.screens
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,6 +51,7 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.appapi.BddViewModel
+import com.example.appapi.Cocktail
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
@@ -74,8 +76,8 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: 
                 .verticalScroll(rememberScrollState())
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->
-                            keyboardController?.hide()
-                            loc.clearFocus()
+                        keyboardController?.hide()
+                        loc.clearFocus()
                     }
                 }
         ) {
@@ -109,32 +111,35 @@ fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
             }
             Column(modifier = Modifier.fillMaxWidth(size)) {
                 Row() {
+                    val cocktailLeft = viewModel.cocktails.value.drinks[index]
                     Box(
                         modifier = Modifier
                             .weight(1f)
                         //.background(Color.Yellow)
                     ) {
                         smallCard(
-                            "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
-                            textName = viewModel.cocktails.value.drinks[index].strDrink,
-                            textCategory = "${viewModel.cocktails.value.drinks[index].strCategory}",
-                            difficulty = 0,
-                            date = "${viewModel.cocktails.value.drinks[index].dateModified}"
+                            "${cocktailLeft.strDrinkThumb}/preview",
+                            textName = cocktailLeft.strDrink,
+                            textCategory = "${cocktailLeft.strCategory}",
+                            difficulty = cocktailLeft.computeDifficulty(),
+                            date = "${cocktailLeft.dateModified}"
                         )
                     }
+
                     Spacer(modifier = Modifier.width(10.dp))
                     if (index + 1 < viewModel.cocktails.value.drinks.size) {
+                        val cocktailRight = viewModel.cocktails.value.drinks[index + 1]
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                             //.background(Color.Red)
                         ) {
                             smallCard(
-                                "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
-                                textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
-                                textCategory = "${viewModel.cocktails.value.drinks[index + 1].strCategory}",
-                                difficulty = 0,
-                                date = "${viewModel.cocktails.value.drinks[index + 1].dateModified}"
+                                imageUrl = "${cocktailRight.strDrinkThumb}/preview",
+                                textName = cocktailRight.strDrink,
+                                textCategory = "${cocktailRight.strCategory}",
+                                difficulty = cocktailRight.computeDifficulty(),
+                                date = "${cocktailRight.dateModified}"
                             )
                         }
                     }
@@ -209,7 +214,7 @@ fun smallCard(imageUrl : String?, textName : String, textCategory : String, diff
                 fontSize = fontSize
             )
             Spacer(modifier = Modifier.size(5.dp))
-            stars(16.dp, 2, accentColor)
+            stars(16.dp, difficulty, accentColor)
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),

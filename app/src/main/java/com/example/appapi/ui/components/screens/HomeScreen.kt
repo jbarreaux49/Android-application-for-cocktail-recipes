@@ -23,11 +23,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -214,12 +209,15 @@ fun highlightedCocktail(viewModel: CocktailsViewModel) {
             fontWeight = FontWeight.ExtraBold
         )
         Spacer(modifier = Modifier.size(10.dp))
+        //Compute elements of a bigcard
         val cocktail = viewModel.random
         val firstCocktail = cocktail.value.drinks.firstOrNull()
-        val firstCocktail_string = firstCocktail?.strDrinkThumb
-        val firstCokctail_preview= "$firstCocktail_string/preview" ?: ""
         if (firstCocktail != null) {
-            bigCard(firstCokctail_preview, firstCocktail.strDrink, "${firstCocktail.strCategory}", 2, "${firstCocktail.dateModified}")
+            val firstCocktail_string = firstCocktail?.strDrinkThumb
+            val firstCokctail_preview= "$firstCocktail_string/preview" ?: ""
+            val firstCocktail_difficulty = firstCocktail.computeDifficulty()
+            Log.d("SAM", "highlightedCocktail: ${firstCocktail_difficulty}")
+            bigCard(imageUrl = firstCokctail_preview, textName = firstCocktail.strDrink, textCategory = "${firstCocktail.strCategory}", difficulty = firstCocktail_difficulty, date = "${firstCocktail.dateModified}")
         }
     }
 }
@@ -298,7 +296,7 @@ fun bigCard(imageUrl: String?, textName: String, textCategory: String, difficult
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                stars(29.dp, 2, accentColor)
+                stars(29.dp, difficulty, accentColor)
                 Text(
                     text = date,
                     style = MaterialTheme.typography.bodyLarge,
