@@ -50,6 +50,7 @@ import com.example.appapi.BddViewModel
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
+import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
 import com.example.appapi.ui.components.stars
@@ -57,7 +58,7 @@ import com.example.appapi.ui.components.stars
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: BddViewModel?){
+fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: BddViewModel){
     val space = 10.dp
     val keyboardController = LocalSoftwareKeyboardController.current
     val loc= LocalFocusManager.current
@@ -87,15 +88,21 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: 
 @Preview(showBackground = true)
 @Composable
 fun SearchPreviewGrid() {
+    val fakeBddViewModel = BddViewModel(FakeRepository())
+    fakeBddViewModel.cocktailUser.name = ""
+    fakeBddViewModel.connecte = false
     val fakeViewModel = CocktailsViewModel()
-    Search(navController = rememberNavController(), viewModel = fakeViewModel,null)
+    Search(navController = rememberNavController(), viewModel = fakeViewModel,fakeBddViewModel)
 }
 
 @Preview(showBackground = true)
 @Composable
 fun SearchPreviewList() {
+    val fakeBddViewModel = BddViewModel(FakeRepository())
+    fakeBddViewModel.cocktailUser.name = ""
+    fakeBddViewModel.connecte = false
     val fakeViewModel = CocktailsViewModel()
-    Search(navController = rememberNavController(), viewModel = fakeViewModel,null)
+    Search(navController = rememberNavController(), viewModel = fakeViewModel,fakeBddViewModel)
 }
 
 //TODO Move it to Shared when design is finished

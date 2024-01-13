@@ -32,6 +32,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.screens.Home
 import com.example.appapi.ui.components.screens.Search
 import com.example.appapi.ui.components.screens.ShowEcranFavoris
@@ -113,6 +114,9 @@ fun App(
 fun HomePreview(){
     val contextForToast = LocalContext.current.applicationContext
     val navController = rememberNavController()
+    val fakeBddViewModel = BddViewModel(FakeRepository())
+    fakeBddViewModel.cocktailUser.name = ""
+    fakeBddViewModel.connecte = false
     val viewModel = CocktailsViewModel()
     val startDestination = "home"
     Scaffold (
@@ -124,7 +128,7 @@ fun HomePreview(){
             startDestination = startDestination
         ){
             composable("home"){
-                Home(navController,viewModel,null)
+                Home(navController,viewModel,fakeBddViewModel)
             }
         }
     }

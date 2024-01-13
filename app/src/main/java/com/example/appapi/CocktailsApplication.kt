@@ -4,7 +4,7 @@ import android.app.Application
 import android.util.Log
 import com.example.appapi.data.dao.TacDao
 import com.example.appapi.data.db.TacDataBase
-import com.example.appapi.data.repository.TacRepository
+import com.example.appapi.data.repository.SipRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
@@ -24,8 +24,8 @@ class CocktailsApplication : Application() {
         database.tacDao()
     }
 
-    val repository: TacRepository by lazy {
+    val repository: SipRepository by lazy {
         Log.d("CocktailsApplication", "Creating TacRepository instance")
-        TacRepository(tacDao)
+        SipRepository(tacDao)
     }
 }

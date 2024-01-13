@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.Flow
 interface TacDao {
     @Query("SELECT * FROM $IDENTIFIANT_TABLE")
     fun getIdentifiant(): Flow<identifiants>
-//commit error message
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addIdentifiant(identifiant: Identifiant)
 

@@ -49,13 +49,14 @@ import com.example.appapi.BddViewModel
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
+import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
 import com.example.appapi.ui.components.stars
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun Home(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel?){
+fun Home(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
     val space = 10.dp
     val keyboardController = LocalSoftwareKeyboardController.current
     val loc= LocalFocusManager.current
@@ -87,8 +88,11 @@ fun Home(navController: NavHostController, viewModel: CocktailsViewModel, rvm: B
 @Preview(showBackground = true)
 @Composable
 fun HomePreview() {
+    val fakeBddViewModel = BddViewModel(FakeRepository())
+    fakeBddViewModel.cocktailUser.name = ""
+    fakeBddViewModel.connecte = false
     val fakeViewModel = CocktailsViewModel()
-    Home(navController = rememberNavController(), viewModel = fakeViewModel,null)
+    Home(navController = rememberNavController(), viewModel = fakeViewModel,fakeBddViewModel)
 }
 
 @Composable
