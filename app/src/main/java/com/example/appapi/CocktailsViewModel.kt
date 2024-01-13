@@ -63,24 +63,20 @@ class CocktailsViewModel : ViewModel() {
     }
 
     fun splitStringByColon(input: String) {
-        val index = input.indexOf(':')
-        val firstPart = if (index != -1) input.substring(0, index) else input
-        val secondPart = if (index != -1 && index + 1 < input.length) input.substring(index + 1) else ""
-
-        if(firstPart=="Alcoholic") {
+        if(input=="Filter:Alcoholic") {
             generiquefunction("Alcoholic","filterByalcoholic")
         }
-        else if (firstPart=="Cofee/Tea") {
+        else if (input=="Filter:Ordinary_Drink") {
             generiquefunction("Ordinary_Drink","filterByCategory")
         }
-        else if (firstPart=="Soft") {
+        else if (input=="Filter:Soft") {
             generiquefunction("Non_Alcoholic","filterByalcoholic")
         }
-        else if(firstPart=="Shot") {
+        else if(input=="Filter:Cocktail") {
             generiquefunction("Cocktail","filterByCategory")
         }
         else {
-            generiquefunction(firstPart,"getCocktailsbyFirstLetter")
+            generiquefunction(input,"getCocktailsbyName")
         }
     }
 
@@ -92,7 +88,7 @@ class CocktailsViewModel : ViewModel() {
             val apiService = APIService.retrofitCocktailsService
             try {
                 when(fonctionName){
-                    "getCocktailsbyName" ->  _cocktails.value=apiService.getCocktailsbyName(name)
+                    "getCocktailsbyName" ->  _cocktails.value= apiService.getCocktailsbyName(name)
                     "getCocktailsbyFirstLetter" -> _cocktails.value=apiService.getCocktailsbyFirstLetter(name)
                     "searchIngredientByName" -> _cocktails.value=apiService.searchIngredientByName(name)
                     "fullCocktailById" -> _cocktails.value=apiService.fullCocktailById(name)
@@ -112,6 +108,7 @@ class CocktailsViewModel : ViewModel() {
             } catch (e: Exception) {
                 errorMessage = e.message.toString()
                 Log.d("IMG", "erreur : $errorMessage")
+                _cocktails.value= Cocktails(emptyList())
             }
             finally {
                 isLoading.value = false

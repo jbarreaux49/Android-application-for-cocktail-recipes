@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -78,7 +79,7 @@ fun App(
 ){
     // on a besoin d'un contexte pour afficher des toasts
     val contextForToast = LocalContext.current.applicationContext
-
+    var currentTab by remember { mutableStateOf("home") }
     Scaffold (
         bottomBar = {BottomBar(contextForToast = contextForToast, navController = navController)},
     ){

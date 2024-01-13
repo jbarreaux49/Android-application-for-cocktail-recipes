@@ -45,19 +45,26 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import com.example.appapi.CocktailsViewModel
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.navigation.NavHostController
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun searchBar(cocktailsViewModel: CocktailsViewModel) {
+fun searchBar(cocktailsViewModel: CocktailsViewModel,navController: NavHostController) {
+    val loc= LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Row(
         modifier = Modifier
@@ -65,7 +72,13 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel) {
                 BorderStroke(1.dp, Color(231, 231, 231)),
                 shape = RoundedCornerShape(8.dp)
             )
-            .height(54.dp),
+            .height(54.dp)
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    keyboardController?.hide()
+                    loc.clearFocus()
+                }
+            },
         verticalAlignment = Alignment.CenterVertically
     ) {
         BasicTextField(
@@ -78,21 +91,21 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel) {
             },
             textStyle = TextStyle(color = Color.Black),
             decorationBox = { innerTextField ->
-                Row {
+                if (cocktailsViewModel.text.value.isEmpty()) {
                     Row(modifier = Modifier.padding(15.dp)) {
-                        if (cocktailsViewModel.text.value.isEmpty()) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.search),
-                                modifier = Modifier.size(20.dp),
-                                contentDescription = null,
-                                tint = Color.Gray
-                            )
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Text("Search", color = Color.Gray)
-                        } else {
-                            innerTextField()
-                        }
+                        Icon(
+                            painter = painterResource(id = R.drawable.search),
+                            modifier = Modifier.size(20.dp),
+                            contentDescription = null,
+                            tint = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.size(4.dp))
+                        Text("Search", color = Color.Gray)
                     }
+                }//Ne pas mettre de else sinon erreur avec isAttached !!
+                Row(modifier = Modifier.padding(15.dp)) {
+                    innerTextField()
+                    Spacer(modifier = Modifier.size(4.dp))
                 }
             },
             modifier = Modifier
@@ -100,7 +113,12 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel) {
         )
         Button(
             onClick = {
+                keyboardController?.hide()
+                loc.clearFocus()
                 cocktailsViewModel.splitStringByColon(cocktailsViewModel.text.value)
+                if (navController.currentDestination?.route != "search") {
+                    navController.navigate("search")
+                }
             },
             shape = RoundedCornerShape(5.dp),
             colors = ButtonDefaults.buttonColors(containerColor = accentColor),

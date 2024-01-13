@@ -80,7 +80,7 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: 
                 }
         ) {
             accountName(rvm)
-            searchBar(viewModel)
+            searchBar(viewModel,navController)
             Spacer(modifier = Modifier.size(space))
             feed(viewModel = viewModel, isGrid = true)
         }
@@ -107,6 +107,20 @@ fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
             } else {
                 size = 0.5f
             }
+            var filter=""
+            if(viewModel.text.value=="Filter:Alcoholic") {
+                filter="Alcoholic"
+            }
+            else if(viewModel.text.value=="Filter:Soft"){
+                filter="Soft"
+            }
+            else if(viewModel.text.value=="Filter:Cocktail"){
+                filter="Cocktail"
+            }
+            else if(viewModel.text.value=="Filter:Ordinary_Drink"){
+                filter="Ordinary_Drink"
+            }
+            else filter=""
             Column(modifier = Modifier.fillMaxWidth(size)) {
                 Row() {
                     Box(
@@ -114,13 +128,24 @@ fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
                             .weight(1f)
                         //.background(Color.Yellow)
                     ) {
-                        smallCard(
-                            "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
-                            textName = viewModel.cocktails.value.drinks[index].strDrink,
-                            textCategory = "${viewModel.cocktails.value.drinks[index].strCategory}",
-                            difficulty = 0,
-                            date = "${viewModel.cocktails.value.drinks[index].dateModified}"
-                        )
+                        if(filter=="") {
+                            smallCard(
+                                "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
+                                textName = viewModel.cocktails.value.drinks[index].strDrink,
+                                textCategory = "${viewModel.cocktails.value.drinks[index].strCategory}",
+                                difficulty = 0,
+                                date = "${viewModel.cocktails.value.drinks[index].dateModified}"
+                            )
+                        }
+                        else {
+                            smallCard(
+                                "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
+                                textName = viewModel.cocktails.value.drinks[index].strDrink,
+                                textCategory = filter,
+                                difficulty = 0,
+                                date = ""
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     if (index + 1 < viewModel.cocktails.value.drinks.size) {
@@ -129,13 +154,23 @@ fun feed(viewModel: CocktailsViewModel, isGrid: Boolean = true){
                                 .weight(1f)
                             //.background(Color.Red)
                         ) {
-                            smallCard(
-                                "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
-                                textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
-                                textCategory = "${viewModel.cocktails.value.drinks[index + 1].strCategory}",
-                                difficulty = 0,
-                                date = "${viewModel.cocktails.value.drinks[index + 1].dateModified}"
-                            )
+                            if(filter=="") {
+                                smallCard(
+                                    "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
+                                    textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
+                                    textCategory = "${viewModel.cocktails.value.drinks[index + 1].strCategory}",
+                                    difficulty = 0,
+                                    date = "${viewModel.cocktails.value.drinks[index + 1].dateModified}"
+                                )
+                            } else {
+                                smallCard(
+                                    "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
+                                    textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
+                                    textCategory = filter,
+                                    difficulty = 0,
+                                    date = ""
+                                )
+                            }
                         }
                     }
                 }
