@@ -45,19 +45,27 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.appapi.CocktailsViewModel
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun searchBar(cocktailsViewModel: CocktailsViewModel) {
+    val iconResource = if (!cocktailsViewModel.isGrid.value) {
+        R.drawable.list
+    } else {
+        R.drawable.grid_three
+    }
 
     Row(
         modifier = Modifier
@@ -96,8 +104,20 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel) {
                 }
             },
             modifier = Modifier
-                .fillMaxWidth(0.75f)
+                .fillMaxWidth(0.6f)
         )
+        IconButton(
+            onClick = { cocktailsViewModel.isGrid.value = !cocktailsViewModel.isGrid.value },
+            content = {
+                Icon(painter = painterResource(id = iconResource),
+                    contentDescription = "grid icon",
+                    modifier = Modifier
+                        .fillMaxSize(0.6f),
+                    tint = Color.Gray
+                )
+            },
+            )
+        Spacer(modifier = Modifier.size(5.dp))
         Button(
             onClick = {
                 cocktailsViewModel.splitStringByColon(cocktailsViewModel.text.value)
@@ -123,6 +143,12 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel) {
     notif(cocktailsViewModel.text.value)
 }
 
+@Preview(showBackground = true)
+@Composable
+fun SearchPreview(){
+    val fakeviewmodel = CocktailsViewModel()
+    searchBar(cocktailsViewModel = fakeviewmodel)
+}
 
 
 
