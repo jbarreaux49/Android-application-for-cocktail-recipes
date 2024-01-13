@@ -1,6 +1,6 @@
 package com.example.appapi.ui.components
 
-import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -47,8 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.IconButton
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.pointerInput
@@ -109,8 +110,20 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel,navController: NavHostContr
                 }
             },
             modifier = Modifier
-                .fillMaxWidth(0.75f)
+                .fillMaxWidth(0.6f)
         )
+        IconButton(
+            onClick = { cocktailsViewModel.isGrid.value = !cocktailsViewModel.isGrid.value },
+            content = {
+                Icon(painter = painterResource(id = iconResource),
+                    contentDescription = "grid icon",
+                    modifier = Modifier
+                        .fillMaxSize(0.6f),
+                    tint = Color.Gray
+                )
+            },
+            )
+        Spacer(modifier = Modifier.size(5.dp))
         Button(
             onClick = {
                 keyboardController?.hide()
@@ -141,6 +154,12 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel,navController: NavHostContr
     notif(cocktailsViewModel.text.value)
 }
 
+@Preview(showBackground = true)
+@Composable
+fun SearchPreview(){
+    val fakeviewmodel = CocktailsViewModel()
+    searchBar(cocktailsViewModel = fakeviewmodel)
+}
 
 
 
@@ -173,29 +192,59 @@ fun stars(size : Dp, coloring : Int, color: Color){
 
 //@Preview(showBackground = true)
 @Composable
-fun accountName(rvm: BddViewModel?){//If not connected, show application name
+fun accountName(rvm: BddViewModel){//If not connected, show application name
+    var textStyle = TextStyle(
+    color = accentColor,
+    fontFamily = FontFamily(Font(R.font.sfpro)),
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 25.sp
+    )
+
     Column {
-        if (rvm != null) {
-            Text(
-                text = rvm.cocktailUser.name,
-                style = TextStyle(
-                    color= accentColor,
-                    fontFamily = FontFamily(Font(R.font.sfpro)),
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 25.sp
+        Row (
+            modifier= Modifier
+                .fillMaxWidth()
+                .height(40.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (rvm.connecte) {
+                Text(
+                    text = rvm.cocktailUser.name,
+                    style = textStyle
                 )
-            )
-        }
-        else {
-            Text(
-                text = "sipology",
-                style = TextStyle(
-                    color= accentColor,
-                    fontFamily = FontFamily(Font(R.font.sfpro)),
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 25.sp
+                Spacer(modifier = Modifier.size(2.dp))
+                Icon(
+                    painter = painterResource(id = R.drawable.chevron_bottom),
+                    contentDescription = "ChevronDown",
+                    tint = accentColor,
+                    modifier = Modifier
+                        .aspectRatio(0.5f)
+                        .offset(y=5.dp)
+                )
+            } else {
+                Text(
+                    text = "sipology",
+                    style = textStyle
                 )
             )
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AccountNamePreview(){
+    val fakeBddViewModel = BddViewModel(FakeRepository())
+    fakeBddViewModel.cocktailUser.name = "martine"
+    fakeBddViewModel.connecte = true
+    accountName(rvm = fakeBddViewModel)
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AccountNameNotConnectedPreview(){
+    val fakeBddViewModel = BddViewModel(FakeRepository())
+    fakeBddViewModel.cocktailUser.name = ""
+    fakeBddViewModel.connecte = false
+    accountName(rvm = fakeBddViewModel)
 }

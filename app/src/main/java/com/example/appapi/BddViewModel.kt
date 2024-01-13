@@ -2,7 +2,6 @@ package com.example.appapi
 
 import android.util.Log
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,9 +9,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.appapi.data.model.Fav
 import com.example.appapi.data.model.Identifiant
-import com.example.appapi.data.repository.TacRepository
+import com.example.appapi.data.repository.AppRepository
+import com.example.appapi.data.repository.SipRepository
 
-class BddViewModel(private val repository: TacRepository) : ViewModel() {
+class BddViewModel(private val repository: AppRepository) : ViewModel() {
 
     //Nécessaire pour afficher qui est connecté
     var cocktailUser: CocktailUser = CocktailUser()
@@ -200,7 +200,7 @@ class BddViewModel(private val repository: TacRepository) : ViewModel() {
         ListeFav=ListeFavbis
     }
 
-    class BddViewModelFactory(private val repository: TacRepository) : ViewModelProvider.Factory {
+    class BddViewModelFactory(private val repository: SipRepository) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             Log.d(
                 "JB",

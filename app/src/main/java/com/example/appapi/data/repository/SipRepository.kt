@@ -2,7 +2,6 @@ package com.example.appapi.data.repository
 
 
 import android.util.Log
-import androidx.compose.runtime.MutableState
 import com.example.appapi.data.dao.TacDao
 import com.example.appapi.data.model.Identifiant
 import com.example.appapi.data.model.Fav
@@ -14,34 +13,34 @@ import kotlinx.coroutines.flow.Flow
 typealias identifiants = List<Identifiant>
 
 // Le Repository est une classe, mais créée une seule fois lors du lancement de l'application (cf. BookApplication)
-class TacRepository(private val tacDao: TacDao) {
+class SipRepository(private val tacDao: TacDao) : AppRepository {
     init {
         Log.d("JB", "TacRepository init")
     }
-    fun getIdentifiantFromRoom(): Flow<identifiants> {
+    override fun getIdentifiantFromRoom(): Flow<identifiants> {
         Log.d(
             "JB",
             "identifiableROom"
         )
         return tacDao.getIdentifiant()
     }
-    suspend fun addIdentifiantToRoom(identifiant: Identifiant){
+    override suspend fun addIdentifiantToRoom(identifiant: Identifiant){
         tacDao.addIdentifiant(identifiant)
     }
 
-    suspend fun addFav(fav:Fav) {
+    override suspend fun addFav(fav:Fav) {
         tacDao.addFav(fav)
     }
 
-    suspend fun getFavwithIDFromRoom(id: Int): List<Fav> {
+    override suspend fun getFavwithIDFromRoom(id: Int): List<Fav> {
         return tacDao.getFavwithIDFromRoom(id)
     }
 
-    suspend fun verificationUser(id: String,password: String): Identifiant {
+    override suspend fun verificationUser(id: String, password: String): Identifiant {
         return tacDao.verificationUser(id,password)
     }
 
-    suspend fun verificationIdentifiant(id:String): Identifiant {
+    override suspend fun verificationIdentifiant(id:String): Identifiant {
         return tacDao.verificationIdentifiant(id)
     }
 

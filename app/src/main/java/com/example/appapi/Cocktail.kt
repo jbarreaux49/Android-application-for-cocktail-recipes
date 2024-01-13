@@ -1,6 +1,9 @@
 package com.example.appapi
 
 import com.squareup.moshi.Json
+import java.lang.reflect.Method
+
+
 data class Cocktail(
     @Json(name = "idDrink")
     val idDrink: String,
@@ -104,4 +107,67 @@ data class Cocktail(
     val strCreativeCommonsConfirmed: String?,
     @Json(name = "dateModified")
     val dateModified: String?,
-)
+) {
+    /**
+     * Knowledge of the ingredients properties of the cocktail
+     */
+    private val ingredientProperties: List<String?> = listOf(
+        strIngredient1, strIngredient2, strIngredient3, strIngredient4, strIngredient5,
+        strIngredient6, strIngredient7, strIngredient8, strIngredient9, strIngredient10,
+        strIngredient11, strIngredient12, strIngredient13, strIngredient14, strIngredient15
+    )
+
+    /**
+     * Knowledge of the mesures properties of the cocktail
+     */
+    private val measureProperties: List<String?> = listOf(
+        strMeasure1, strMeasure2, strMeasure3, strMeasure4, strMeasure5,
+        strMeasure6, strMeasure7, strMeasure8, strMeasure9, strMeasure10,
+        strMeasure11, strMeasure12, strMeasure13, strMeasure14, strMeasure15
+    )
+
+    private fun getPropertyList(propertyList: List<String?>): List<String> {
+        val resultList: MutableList<String> = ArrayList()
+
+        for (property in propertyList) {
+            // Check if the value is null or blank
+            if (property.isNullOrBlank()) {
+                break
+            } else {
+                resultList.add(property)
+            }
+        }
+        return resultList
+    }
+
+    /**
+     * Get the list of ingredients of a cocktail
+     */
+    fun getIngredients(): List<String> {
+        return getPropertyList(ingredientProperties)
+    }
+
+    /**
+     * Get cocktail's measures list of each ingredient
+     */
+    fun getMeasures(): List<String> {
+        return getPropertyList(measureProperties)
+    }
+
+    /**
+     * Compute difficulty of a cocktail
+     * Difficulty is the number of ingredients -1
+     * From 6 to 15 ingredients then difficulty is 5
+     * @return the difficulty of a cocktail
+     */
+    fun computeDifficulty(): Int{
+        return when{
+            getIngredients().size == 2 -> 1
+            getIngredients().size == 3 -> 2
+            getIngredients().size == 4 -> 3
+            getIngredients().size == 5 -> 4
+            getIngredients().size in 6..15 -> 5
+            else -> 0
+        }
+    }
+}

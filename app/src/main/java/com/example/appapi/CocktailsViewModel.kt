@@ -51,6 +51,11 @@ class CocktailsViewModel : ViewModel() {
 
     var text: MutableState<String> = mutableStateOf("")
 
+    /**
+     * Representation of cards in search and favorites screens
+     */
+    var isGrid: MutableState<Boolean> = mutableStateOf(true)
+
     init {
         Log.d("JB", "oui")
         //generiquefunction("margarita", "getCocktailsbyName")

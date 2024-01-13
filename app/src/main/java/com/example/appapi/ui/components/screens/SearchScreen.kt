@@ -82,14 +82,27 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: 
             accountName(rvm)
             searchBar(viewModel,navController)
             Spacer(modifier = Modifier.size(space))
-            feed(viewModel = viewModel, isGrid = true)
+            feed(viewModel = viewModel, isGrid = viewModel.isGrid)
         }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun SearchPreview() {
+fun SearchPreviewGrid() {
+    val fakeBddViewModel = BddViewModel(FakeRepository())
+    fakeBddViewModel.cocktailUser.name = ""
+    fakeBddViewModel.connecte = false
+    val fakeViewModel = CocktailsViewModel()
+    Search(navController = rememberNavController(), viewModel = fakeViewModel,fakeBddViewModel)
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SearchPreviewList() {
+    val fakeBddViewModel = BddViewModel(FakeRepository())
+    fakeBddViewModel.cocktailUser.name = ""
+    fakeBddViewModel.connecte = false
     val fakeViewModel = CocktailsViewModel()
     Search(navController = rememberNavController(), viewModel = fakeViewModel,null)
 }
