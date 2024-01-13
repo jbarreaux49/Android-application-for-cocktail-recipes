@@ -53,6 +53,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
     val space = 10.dp
+    val bottomBarHeight = 70.dp
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
@@ -121,6 +123,7 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
                         Spacer(modifier = Modifier.size(15.dp))
                     }
                 }
+            Spacer(modifier = Modifier.size(bottomBarHeight))
             }
         }
     }

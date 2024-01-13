@@ -78,7 +78,7 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: 
                 }
         ) {
             accountName(rvm)
-            searchBar(viewModel)
+            searchBar(navController,viewModel)
             Spacer(modifier = Modifier.size(space))
             feed(viewModel = viewModel, isGrid = viewModel.isGrid)
         }
@@ -110,6 +110,8 @@ fun SearchPreviewList() {
 @Composable
 fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
     //Grid view
+    val bottomBarHeight = 75.dp
+
     viewModel.cocktails.value.drinks.forEachIndexed { index, cocktail ->
         if (isGrid.value) {
             var size = 1f
@@ -119,6 +121,20 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                 } else {
                     size = 0.5f
                 }
+                var filter=""
+                if(viewModel.text.value=="Filter:Alcoholic") {
+                    filter="Alcoholic"
+                }
+                else if(viewModel.text.value=="Filter:Soft"){
+                    filter="Soft"
+                }
+                else if(viewModel.text.value=="Filter:Cocktail"){
+                    filter="Cocktail"
+                }
+                else if(viewModel.text.value=="Filter:Ordinary_Drink"){
+                    filter="Ordinary_Drink"
+                }
+                else filter=""
                 Column(modifier = Modifier.fillMaxWidth(size)) {
                     Row() {
                         val cocktailLeft = viewModel.cocktails.value.drinks[index]
@@ -126,13 +142,24 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                             modifier = Modifier
                                 .weight(1f)
                         ) {
-                            smallCard(
-                                imageUrl = "${cocktailLeft.strDrinkThumb}/preview",
-                                textName = cocktailLeft.strDrink,
-                                textCategory = "${cocktailLeft.strCategory}",
-                                difficulty = cocktailLeft.computeDifficulty(),
-                                date = "${cocktailLeft.dateModified}"
-                            )
+                            if(filter=="") {
+                                smallCard(
+                                    "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
+                                    textName = viewModel.cocktails.value.drinks[index].strDrink,
+                                    textCategory = "${viewModel.cocktails.value.drinks[index].strCategory}",
+                                    difficulty = cocktail.computeDifficulty(),
+                                    date = "${viewModel.cocktails.value.drinks[index].dateModified}"
+                                )
+                            }
+                            else {
+                                smallCard(
+                                    "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
+                                    textName = viewModel.cocktails.value.drinks[index].strDrink,
+                                    textCategory = filter,
+                                    difficulty = cocktail.computeDifficulty(),
+                                    date = ""
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.width(10.dp))
@@ -142,13 +169,23 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                                 modifier = Modifier
                                     .weight(1f)
                             ) {
-                                smallCard(
-                                    imageUrl = "${cocktailRight.strDrinkThumb}/preview",
-                                    textName = cocktailRight.strDrink,
-                                    textCategory = "${cocktailRight.strCategory}",
-                                    difficulty = cocktailRight.computeDifficulty(),
-                                    date = "${cocktailRight.dateModified}"
-                                )
+                                if(filter=="") {
+                                    smallCard(
+                                        "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
+                                        textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
+                                        textCategory = "${viewModel.cocktails.value.drinks[index + 1].strCategory}",
+                                        difficulty = cocktail.computeDifficulty(),
+                                        date = "${viewModel.cocktails.value.drinks[index + 1].dateModified}"
+                                    )
+                                } else {
+                                    smallCard(
+                                        "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
+                                        textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
+                                        textCategory = filter,
+                                        difficulty = cocktail.computeDifficulty(),
+                                        date = ""
+                                    )
+                                }
                             }
                         }
                     }
@@ -167,10 +204,11 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
             Spacer(modifier = Modifier.height(10.dp))
         }
     }
+    Spacer(modifier = Modifier.size(bottomBarHeight))
 }
 
 @Composable
-fun smallCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String) {
+fun smallCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String?) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
     val fontSize = 12.sp
@@ -230,12 +268,14 @@ fun smallCard(imageUrl : String?, textName : String, textCategory : String, diff
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                Text(
-                    text = date,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color.Gray,
-                    fontSize = fontSize.times(0.8),
-                )
+                if (date != null) {
+                    Text(
+                        text = date,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.Gray,
+                        fontSize = fontSize.times(0.8),
+                    )
+                }
             }
 
         }

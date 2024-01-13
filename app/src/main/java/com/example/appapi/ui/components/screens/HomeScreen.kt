@@ -76,7 +76,7 @@ fun Home(navController: NavHostController, viewModel: CocktailsViewModel, rvm: B
                 }
         ) {
             accountName(rvm)
-            searchBar(viewModel)
+            searchBar(navController,viewModel)
             Spacer(modifier = Modifier.size(space))
             categories(viewModel)
             Spacer(modifier = Modifier.size(space))
@@ -110,7 +110,7 @@ fun categories(viewModel: CocktailsViewModel){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Alcoholic"))
-                    viewModel.text.value="Alcoholic:"
+                    viewModel.text.value="Filter:Alcoholic"
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(245,187,65)),
@@ -131,7 +131,7 @@ fun categories(viewModel: CocktailsViewModel){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Coffe/Tea"))
-                    viewModel.text.value="Cofee/Tea:"
+                    viewModel.text.value="Filter:Ordinary_Drink"
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(102,190,85)),
@@ -140,7 +140,7 @@ fun categories(viewModel: CocktailsViewModel){
                     .fillMaxHeight()
             ) {
                 Text(
-                    text = "Coffee/Tea",
+                    text = "Ordinary_Drink",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = fontSize
@@ -160,7 +160,7 @@ fun categories(viewModel: CocktailsViewModel){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Soft"))
-                    viewModel.text.value="Soft:"
+                    viewModel.text.value="Filter:Soft"
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(111,197,235)),
@@ -181,7 +181,7 @@ fun categories(viewModel: CocktailsViewModel){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Shot"))
-                    viewModel.text.value="Shot:"
+                    viewModel.text.value="Filter:Cocktail"
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),
@@ -190,7 +190,7 @@ fun categories(viewModel: CocktailsViewModel){
                     .fillMaxHeight()
             ) {
                 Text(
-                    text = "Shot",
+                    text = "Cocktail",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = fontSize

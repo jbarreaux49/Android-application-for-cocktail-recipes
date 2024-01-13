@@ -40,14 +40,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.example.appapi.CocktailsApplication
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.data.repository.FakeRepository
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun searchBar(cocktailsViewModel: CocktailsViewModel) {
+fun searchBar(navController: NavHostController,cocktailsViewModel: CocktailsViewModel) {
+    val loc= LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
     val iconResource = if (!cocktailsViewModel.isGrid.value) {
         R.drawable.list
     } else {
@@ -73,21 +80,21 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel) {
             },
             textStyle = TextStyle(color = Color.Black),
             decorationBox = { innerTextField ->
-                Row {
+                if (cocktailsViewModel.text.value.isEmpty()) {
                     Row(modifier = Modifier.padding(15.dp)) {
-                        if (cocktailsViewModel.text.value.isEmpty()) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.search),
-                                modifier = Modifier.size(20.dp),
-                                contentDescription = null,
-                                tint = Color.Gray
-                            )
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Text("Search", color = Color.Gray)
-                        } else {
-                            innerTextField()
-                        }
+                        Icon(
+                            painter = painterResource(id = R.drawable.search),
+                            modifier = Modifier.size(20.dp),
+                            contentDescription = null,
+                            tint = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.size(4.dp))
+                        Text("Search", color = Color.Gray)
                     }
+                }//Ne pas mettre de else sinon erreur avec isAttached !!
+                Row(modifier = Modifier.padding(15.dp)) {
+                    innerTextField()
+                    Spacer(modifier = Modifier.size(4.dp))
                 }
             },
             modifier = Modifier
@@ -107,7 +114,12 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel) {
         Spacer(modifier = Modifier.size(5.dp))
         Button(
             onClick = {
+                keyboardController?.hide()
+                loc.clearFocus()
                 cocktailsViewModel.splitStringByColon(cocktailsViewModel.text.value)
+                if (navController.currentDestination?.route != "search") {
+                    navController.navigate("search")
+                }
             },
             shape = RoundedCornerShape(5.dp),
             colors = ButtonDefaults.buttonColors(containerColor = accentColor),
@@ -134,7 +146,8 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel) {
 @Composable
 fun SearchPreview(){
     val fakeviewmodel = CocktailsViewModel()
-    searchBar(cocktailsViewModel = fakeviewmodel)
+    val navController: NavHostController = rememberNavController()
+    searchBar(navController,cocktailsViewModel = fakeviewmodel)
 }
 
 
