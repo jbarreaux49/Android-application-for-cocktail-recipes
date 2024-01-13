@@ -4,7 +4,6 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,17 +20,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -43,29 +36,23 @@ import androidx.compose.ui.unit.sp
 import com.example.appapi.BddViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.runtime.remember
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.appapi.CocktailsApplication
 import com.example.appapi.CocktailsViewModel
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.navigation.NavHostController
+import com.example.appapi.data.repository.FakeRepository
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun searchBar(cocktailsViewModel: CocktailsViewModel,navController: NavHostController) {
-    val loc= LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
+fun searchBar(cocktailsViewModel: CocktailsViewModel) {
+    val iconResource = if (!cocktailsViewModel.isGrid.value) {
+        R.drawable.list
+    } else {
+        R.drawable.grid_three
+    }
 
     Row(
         modifier = Modifier
@@ -73,13 +60,7 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel,navController: NavHostContr
                 BorderStroke(1.dp, Color(231, 231, 231)),
                 shape = RoundedCornerShape(8.dp)
             )
-            .height(54.dp)
-            .pointerInput(Unit) {
-                detectTapGestures { offset ->
-                    keyboardController?.hide()
-                    loc.clearFocus()
-                }
-            },
+            .height(54.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         BasicTextField(
@@ -92,21 +73,21 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel,navController: NavHostContr
             },
             textStyle = TextStyle(color = Color.Black),
             decorationBox = { innerTextField ->
-                if (cocktailsViewModel.text.value.isEmpty()) {
+                Row {
                     Row(modifier = Modifier.padding(15.dp)) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.search),
-                            modifier = Modifier.size(20.dp),
-                            contentDescription = null,
-                            tint = Color.Gray
-                        )
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Text("Search", color = Color.Gray)
+                        if (cocktailsViewModel.text.value.isEmpty()) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.search),
+                                modifier = Modifier.size(20.dp),
+                                contentDescription = null,
+                                tint = Color.Gray
+                            )
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Text("Search", color = Color.Gray)
+                        } else {
+                            innerTextField()
+                        }
                     }
-                }//Ne pas mettre de else sinon erreur avec isAttached !!
-                Row(modifier = Modifier.padding(15.dp)) {
-                    innerTextField()
-                    Spacer(modifier = Modifier.size(4.dp))
                 }
             },
             modifier = Modifier
@@ -126,12 +107,7 @@ fun searchBar(cocktailsViewModel: CocktailsViewModel,navController: NavHostContr
         Spacer(modifier = Modifier.size(5.dp))
         Button(
             onClick = {
-                keyboardController?.hide()
-                loc.clearFocus()
                 cocktailsViewModel.splitStringByColon(cocktailsViewModel.text.value)
-                if (navController.currentDestination?.route != "search") {
-                    navController.navigate("search")
-                }
             },
             shape = RoundedCornerShape(5.dp),
             colors = ButtonDefaults.buttonColors(containerColor = accentColor),
@@ -226,7 +202,7 @@ fun accountName(rvm: BddViewModel){//If not connected, show application name
                     text = "sipology",
                     style = textStyle
                 )
-            )
+            }
         }
     }
 }

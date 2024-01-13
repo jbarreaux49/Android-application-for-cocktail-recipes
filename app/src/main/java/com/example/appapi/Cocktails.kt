@@ -5,5 +5,5 @@ import com.squareup.moshi.Json
 
 data class Cocktails(
     @Json(name = "drinks")
-    var drinks: List<Cocktail>
+    val drinks: List<Cocktail>
 )
