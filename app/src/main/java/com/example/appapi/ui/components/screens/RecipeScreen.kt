@@ -22,14 +22,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,26 +44,11 @@ import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
-import com.example.appapi.ui.components.Content
-import com.example.appapi.ui.components.accountName
-import com.example.appapi.ui.components.searchBar
 import com.example.appapi.ui.components.stars
-
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-fun RecipeScreen(navController: NavHostController, viewModel: CocktailsViewModel,rvm: BddViewModel){
-    val spaceBetween = 10.dp
-    Content{
-        accountName(rvm)
-        searchBar(navController,viewModel)
-        Spacer(modifier = Modifier.size(spaceBetween))
-        Recipe(viewModel = viewModel)
-    }
-}
 
 // Change between recipe, reload all components due to mvvm
 @Composable
-fun Recipe(viewModel: CocktailsViewModel){
+fun Recipe(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
     val cocktail : Cocktail? = viewModel.selectedCocktail.value
 
     val imageUrl = "${cocktail?.strDrinkThumb}/preview"
@@ -79,54 +62,62 @@ fun Recipe(viewModel: CocktailsViewModel){
     val instructions = "${cocktail?.strInstructions}"
     val spaceBetween = 10.dp
 
-    Content {
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .aspectRatio(0.79f)
-                    .border(
-                        BorderStroke(1.dp, Color(231, 231, 231)),
-                        shape = RoundedCornerShape(18.dp)
-                    )
-                    .background(Color.White, RoundedCornerShape(18.dp)),
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column (
+            modifier = Modifier
+                .fillMaxWidth(0.95f),
+        ){
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                RecipePicture(imageUrl)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .aspectRatio(0.79f)
+                        .border(
+                            BorderStroke(1.dp, Color(231, 231, 231)),
+                            shape = RoundedCornerShape(18.dp)
+                        )
+                        .background(Color.White, RoundedCornerShape(18.dp)),
+                ) {
+                    RecipePicture(imageUrl)
+                }
+                Spacer(modifier = Modifier.size(spaceBetween))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .aspectRatio(0.79f)
+                        .background(Color(246, 246, 246, 255), RoundedCornerShape(18.dp))
+                ) {
+                    RecipeInfo(name, glass, difficulty, date, category)
+                }
             }
             Spacer(modifier = Modifier.size(spaceBetween))
             Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .aspectRatio(0.79f)
+                    .fillMaxWidth()
                     .background(Color(246, 246, 246, 255), RoundedCornerShape(18.dp))
             ) {
-                RecipeInfo(name, glass, difficulty, date, category)
+                RecipeIngredient(ingredients)
             }
-        }
-        Spacer(modifier = Modifier.size(spaceBetween))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(246, 246, 246, 255), RoundedCornerShape(18.dp))
-        ) {
-            RecipeIngredient(ingredients)
-        }
-        Spacer(modifier = Modifier.size(spaceBetween))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(246, 246, 246, 255), RoundedCornerShape(18.dp))
-        ) {
-            RecipeInstructions(instructions)
+            Spacer(modifier = Modifier.size(spaceBetween))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(246, 246, 246, 255), RoundedCornerShape(18.dp))
+            ) {
+                RecipeInstructions(instructions)
+            }
         }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun ScreenRecipePreview(){
+fun RecipePreview(){
     val fakeBddViewModel = BddViewModel(FakeRepository())
     fakeBddViewModel.cocktailUser.name = ""
     fakeBddViewModel.connecte = false
@@ -185,7 +176,7 @@ fun ScreenRecipePreview(){
     )
     val fakeViewModel = CocktailsViewModel()
     fakeViewModel.selectedCocktail.value = testCocktail
-    RecipeScreen(navController = rememberNavController(),viewModel = fakeViewModel, rvm=fakeBddViewModel)
+    Recipe(navController = rememberNavController(),viewModel = fakeViewModel, rvm=fakeBddViewModel)
 }
 
 @Composable
@@ -317,7 +308,7 @@ fun RecipeIngredient(ingredients: List<Pair<String, String>>){
                         color = Color.White,
 
 
-                    )
+                        )
                     Spacer(modifier = Modifier.size(spaceBetween))
                     Text(
                         text = ingredient,
@@ -329,8 +320,7 @@ fun RecipeIngredient(ingredients: List<Pair<String, String>>){
                                 end = 15.dp,
                                 bottom = 10.dp
 
-                            )
-                            .fillMaxWidth(),
+                            ).fillMaxWidth(),
                         style = MaterialTheme.typography.bodyLarge,
                         fontSize= fontSize,
                     )
@@ -381,8 +371,7 @@ fun RecipeInstructions(instructions : String){
                     end = 15.dp,
                     bottom = 10.dp
 
-                )
-                .fillMaxWidth(),
+                ).fillMaxWidth(),
             style = MaterialTheme.typography.bodyLarge,
             fontSize= fontSize,
         )
