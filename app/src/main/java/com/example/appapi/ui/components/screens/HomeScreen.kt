@@ -56,7 +56,7 @@ import com.example.appapi.ui.components.stars
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun Home(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
+fun HomeScreen(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
     val space = 10.dp
     val keyboardController = LocalSoftwareKeyboardController.current
     val loc= LocalFocusManager.current
@@ -87,12 +87,12 @@ fun Home(navController: NavHostController, viewModel: CocktailsViewModel, rvm: B
 
 @Preview(showBackground = true)
 @Composable
-fun HomePreview() {
+fun HomeScreenPreview() {
     val fakeBddViewModel = BddViewModel(FakeRepository())
     fakeBddViewModel.cocktailUser.name = ""
     fakeBddViewModel.connecte = false
     val fakeViewModel = CocktailsViewModel()
-    Home(navController = rememberNavController(), viewModel = fakeViewModel,fakeBddViewModel)
+    HomeScreen(navController = rememberNavController(), viewModel = fakeViewModel,fakeBddViewModel)
 }
 
 @Composable

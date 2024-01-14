@@ -51,6 +51,7 @@ import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
+import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
 import com.example.appapi.ui.components.stars
@@ -60,28 +61,11 @@ import com.example.appapi.ui.components.stars
 @Composable
 fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: BddViewModel){
     val space = 10.dp
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val loc= LocalFocusManager.current
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .verticalScroll(rememberScrollState())
-                .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        keyboardController?.hide()
-                        loc.clearFocus()
-                    }
-                }
-        ) {
-            accountName(rvm)
-            searchBar(navController,viewModel)
-            Spacer(modifier = Modifier.size(space))
-            feed(viewModel = viewModel, isGrid = viewModel.isGrid)
-        }
+    Content{
+        accountName(rvm)
+        searchBar(navController,viewModel)
+        Spacer(modifier = Modifier.size(space))
+        feed(viewModel = viewModel, isGrid = viewModel.isGrid)
     }
 }
 
@@ -109,9 +93,6 @@ fun SearchPreviewList() {
 //TODO Replace smallCardPreview with smallCardPreview + data and use lazy column
 @Composable
 fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
-    //Grid view
-    val bottomBarHeight = 75.dp
-
     viewModel.cocktails.value.drinks.forEachIndexed { index, cocktail ->
         if (isGrid.value) {
             var size = 1f
@@ -231,7 +212,6 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
             Spacer(modifier = Modifier.height(10.dp))
         }
     }
-    Spacer(modifier = Modifier.size(bottomBarHeight))
 }
 
 @Composable

@@ -33,7 +33,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.appapi.data.repository.FakeRepository
-import com.example.appapi.ui.components.screens.Home
+import com.example.appapi.ui.components.screens.HomeScreen
 import com.example.appapi.ui.components.screens.Search
 import com.example.appapi.ui.components.screens.ShowEcranFavoris
 import com.example.appapi.ui.components.screens.ShowEcranProfil
@@ -89,7 +89,7 @@ fun App(
             startDestination = startDestination
         ){
             composable("home"){
-                Home(navController,viewModel,bddViewModel)
+                HomeScreen(navController,viewModel,bddViewModel)
             }
             composable("search"){
                 Search(navController, viewModel = viewModel , rvm = bddViewModel)
@@ -128,7 +128,7 @@ fun HomePreview(){
             startDestination = startDestination
         ){
             composable("home"){
-                Home(navController,viewModel,fakeBddViewModel)
+                HomeScreen(navController,viewModel,fakeBddViewModel)
             }
         }
     }

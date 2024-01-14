@@ -3,7 +3,9 @@ package com.example.appapi.ui.components
 import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -37,9 +39,14 @@ import com.example.appapi.BddViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
@@ -236,4 +243,31 @@ fun AccountNameNotConnectedPreview(){
     fakeBddViewModel.cocktailUser.name = ""
     fakeBddViewModel.connecte = false
     accountName(rvm = fakeBddViewModel)
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun Content(content: @Composable (Modifier) -> Unit) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val loc= LocalFocusManager.current
+
+    Box(
+        modifier = Modifier.fillMaxSize()
+            .statusBarsPadding().navigationBarsPadding(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.95f)
+                .verticalScroll(rememberScrollState())
+                .pointerInput(Unit) {
+                    detectTapGestures { offset ->
+                        keyboardController?.hide()
+                        loc.clearFocus()
+                    }
+                }
+        ) {
+            content(Modifier)
+        }
+    }
 }
