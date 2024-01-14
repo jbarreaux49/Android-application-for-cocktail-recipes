@@ -156,8 +156,8 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                                     "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
                                     textName = viewModel.cocktails.value.drinks[index].strDrink,
                                     textCategory = filter,
-                                    difficulty = cocktail.computeDifficulty(),
-                                    date = ""
+                                    difficulty = null,
+                                    date = null
                                 )
                             }
                         }
@@ -182,8 +182,8 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                                         "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
                                         textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
                                         textCategory = filter,
-                                        difficulty = cocktail.computeDifficulty(),
-                                        date = ""
+                                        difficulty = null,
+                                        date = null
                                     )
                                 }
                             }
@@ -193,14 +193,41 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                 Spacer(modifier = Modifier.height(10.dp))
             }
         } else {
-            largeCard(
-                imageUrl = "${cocktail.strDrinkThumb}/preview",
-                textName = cocktail.strDrink,
-                textCategory = "${cocktail.strCategory}",
-                difficulty = cocktail.computeDifficulty(),
-                date = "${cocktail.dateModified}",
-                textIngredients = cocktail.getIngredients().joinToString (separator = "\n"){ "· $it" }
-            )
+            var filter=""
+            if(viewModel.text.value=="Filter:Alcoholic") {
+                filter="Alcoholic"
+            }
+            else if(viewModel.text.value=="Filter:Soft"){
+                filter="Soft"
+            }
+            else if(viewModel.text.value=="Filter:Cocktail"){
+                filter="Cocktail"
+            }
+            else if(viewModel.text.value=="Filter:Ordinary_Drink"){
+                filter="Ordinary_Drink"
+            }
+            else filter=""
+            if(filter=="") {
+                largeCard(
+                    imageUrl = "${cocktail.strDrinkThumb}/preview",
+                    textName = cocktail.strDrink,
+                    textCategory = "${cocktail.strCategory}",
+                    difficulty = cocktail.computeDifficulty(),
+                    date = "${cocktail.dateModified}",
+                    textIngredients = cocktail.getIngredients()
+                        .joinToString(separator = "\n") { "· $it" }
+                )
+            } else {
+                largeCard(
+                    imageUrl = "${cocktail.strDrinkThumb}/preview",
+                    textName = cocktail.strDrink,
+                    textCategory = filter,
+                    difficulty = null,
+                    date = null,
+                    textIngredients = cocktail.getIngredients()
+                        .joinToString(separator = "\n") { "· $it" }
+                )
+            }
             Spacer(modifier = Modifier.height(10.dp))
         }
     }
@@ -208,7 +235,7 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
 }
 
 @Composable
-fun smallCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int, date: String?) {
+fun smallCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int?, date: String?) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
     val fontSize = 12.sp
@@ -262,7 +289,9 @@ fun smallCard(imageUrl : String?, textName : String, textCategory : String, diff
                 fontSize = fontSize
             )
             Spacer(modifier = Modifier.size(5.dp))
-            stars(16.dp, difficulty, accentColor)
+            if (difficulty != null) {
+                stars(16.dp, difficulty, accentColor)
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -294,7 +323,7 @@ fun smallCardPreview(){
 }
 
 @Composable
-fun largeCard(imageUrl : String?, textName : String, textCategory : String, textIngredients : String = "", difficulty : Int, date: String) {
+fun largeCard(imageUrl : String?, textName : String, textCategory : String, textIngredients : String = "", difficulty : Int?, date: String?) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
     val fontSize = 12.sp
@@ -368,18 +397,22 @@ fun largeCard(imageUrl : String?, textName : String, textCategory : String, text
                     )
                 }
                 Spacer(modifier = Modifier.size(5.dp))
-                stars(16.dp, difficulty, accentColor)
+                if (difficulty != null) {
+                    stars(16.dp, difficulty, accentColor)
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    Text(
-                        text = date,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.Gray,
-                        fontSize = fontSize.times(0.8),
-                    )
+                    if (date != null) {
+                        Text(
+                            text = date,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.Gray,
+                            fontSize = fontSize.times(0.8),
+                        )
+                    }
                 }
             }
         }
