@@ -56,6 +56,11 @@ class CocktailsViewModel : ViewModel() {
      */
     var isGrid: MutableState<Boolean> = mutableStateOf(true)
 
+    /**
+     * Represent the selected cocktail for the recipe screen (detailed view of a recipe). Null by default
+     */
+    var selectedCocktail: MutableState<Cocktail?> = mutableStateOf<Cocktail?>(null)
+
     init {
         Log.d("JB", "oui")
         //generiquefunction("margarita", "getCocktailsbyName")

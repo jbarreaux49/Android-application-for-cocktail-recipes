@@ -146,7 +146,7 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                                 smallCard(
                                     "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
                                     textName = viewModel.cocktails.value.drinks[index].strDrink,
-                                    textCategory = "${viewModel.cocktails.value.drinks[index].strCategory}",
+                                    glass = "${viewModel.cocktails.value.drinks[index].strCategory}",
                                     difficulty = cocktail.computeDifficulty(),
                                     date = "${viewModel.cocktails.value.drinks[index].dateModified}"
                                 )
@@ -155,7 +155,7 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                                 smallCard(
                                     "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
                                     textName = viewModel.cocktails.value.drinks[index].strDrink,
-                                    textCategory = filter,
+                                    glass = filter,
                                     difficulty = null,
                                     date = null
                                 )
@@ -173,7 +173,7 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                                     smallCard(
                                         "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
                                         textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
-                                        textCategory = "${viewModel.cocktails.value.drinks[index + 1].strCategory}",
+                                        glass = "${viewModel.cocktails.value.drinks[index + 1].strCategory}",
                                         difficulty = cocktail.computeDifficulty(),
                                         date = "${viewModel.cocktails.value.drinks[index + 1].dateModified}"
                                     )
@@ -181,7 +181,7 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                                     smallCard(
                                         "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
                                         textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
-                                        textCategory = filter,
+                                        glass = filter,
                                         difficulty = null,
                                         date = null
                                     )
@@ -235,7 +235,7 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
 }
 
 @Composable
-fun smallCard(imageUrl : String?, textName : String, textCategory : String, difficulty : Int?, date: String?) {
+fun smallCard(imageUrl : String?, textName : String, glass : String, difficulty : Int?, date: String?) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
     val fontSize = 12.sp
@@ -284,7 +284,7 @@ fun smallCard(imageUrl : String?, textName : String, textCategory : String, diff
                 fontSize = fontSize
             )
             Text(
-                text = textCategory,
+                text = glass,
                 style = MaterialTheme.typography.bodyLarge,
                 fontSize = fontSize
             )
@@ -319,7 +319,7 @@ fun smallCardPreview(){
     var textCategory = "Cocktail glass"
     var difficulty = 2
     var date = "15-10-2022"
-    smallCard(imageUrl = imageUrl, textName = textName, textCategory = textCategory, difficulty = difficulty, date= date)
+    smallCard(imageUrl = imageUrl, textName = textName, glass = textCategory, difficulty = difficulty, date= date)
 }
 
 @Composable
