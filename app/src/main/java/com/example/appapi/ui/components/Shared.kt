@@ -56,6 +56,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.appapi.CocktailsApplication
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.data.repository.FakeRepository
+import com.example.appapi.previousDestination
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -286,7 +287,7 @@ fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsView
             .padding(3.dp)
     ){
         IconButton(
-            onClick = {  },
+            onClick = { previousDestination(navController, viewModel) },
             content = {
                 Icon(painter = painterResource(id = R.drawable.chevron_bottom),
                     contentDescription = "grid icon",
@@ -294,7 +295,7 @@ fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsView
                         .fillMaxSize(0.75f)
                         .rotate(90f)
                     ,
-                    tint = Color.Yellow
+                    tint = Color.White
                 )
             },
         )
@@ -305,7 +306,7 @@ fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsView
                     contentDescription = "grid icon",
                     modifier = Modifier
                         .fillMaxSize(0.75f),
-                    tint = Color.Yellow
+                    tint = Color.White,
                 )
             },
         )

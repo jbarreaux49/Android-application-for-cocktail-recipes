@@ -45,6 +45,7 @@ import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.model.Fav
 import com.example.appapi.data.repository.FakeRepository
+import com.example.appapi.ui.components.backAndFavButtons
 import com.example.appapi.ui.components.stars
 import kotlinx.coroutines.launch
 
@@ -52,16 +53,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun RecipeScreen(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
     val coroutineScope = rememberCoroutineScope()
-    var cocktail : Cocktail? = null
-    if(viewModel.screen_infohome) {
-        cocktail= viewModel._selectedCocktailhome.value.drinks.firstOrNull()
-    }
-    else if(viewModel.screen_infofav) {
-        cocktail= viewModel._selectedCocktailfav.value.drinks.firstOrNull()
-    }
-    else if (viewModel.screen_infosearch) {
-        cocktail= viewModel._selectedCocktailsearch.value.drinks.firstOrNull()
-    }
+    var cocktail : Cocktail? = viewModel.selectedCocktail
     var id_cocktail="0"
     if(cocktail!=null) {
         id_cocktail = cocktail.idDrink
@@ -228,21 +220,7 @@ fun RecipePreview(){
 
 @Composable
 fun RecipePicture(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel){
-    //Todo
-    var cocktail : Cocktail? = null
-    if(viewModel.screen_infohome) {
-        cocktail= viewModel._selectedCocktailhome.value.drinks.firstOrNull()
-    }
-    else if(viewModel.screen_infofav) {
-        cocktail= viewModel._selectedCocktailfav.value.drinks.firstOrNull()
-    }
-    else if (viewModel.screen_infosearch) {
-        cocktail= viewModel._selectedCocktailsearch.value.drinks.firstOrNull()
-    }
-    var id_cocktail="0"
-    if(cocktail!=null) {
-        id_cocktail = cocktail.idDrink
-    }
+    val cocktail : Cocktail? = viewModel.selectedCocktail
     val imageUrl = "${cocktail?.strDrinkThumb}/preview"
     //The image
     AsyncImage(
@@ -262,7 +240,7 @@ fun RecipePicture(navController: NavHostController, viewModel: CocktailsViewMode
             )
             .shadow(5.dp, RoundedCornerShape(18.dp))
     )
-    //backAndFavButtons()
+    backAndFavButtons(navController,viewModel)
 }
 
 @Preview(showBackground = true, widthDp = 184, heightDp = 232)

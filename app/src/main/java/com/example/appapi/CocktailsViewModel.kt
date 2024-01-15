@@ -14,14 +14,13 @@ import kotlinx.coroutines.launch
 class CocktailsViewModel : ViewModel() {
     // les données reçues de l'API
     var _cocktails = mutableStateOf(Cocktails(listOf()))
-    private val _random_cocktails= mutableStateOf(Cocktails(listOf()))
+    var _random_cocktails= mutableStateOf(Cocktails(listOf()))
+    var _selectedCocktail = mutableStateOf(Cocktails(listOf()))
 
     // les données exposées à l'IHM
     var cocktails: State<Cocktails> = _cocktails
     val random: State<Cocktails> = _random_cocktails
-
-
-
+    var selectedCocktail : Cocktail? = null
 
     // message d'erreur éventuel
     var errorMessage: String by mutableStateOf("")
@@ -56,8 +55,6 @@ class CocktailsViewModel : ViewModel() {
     var screen_infohome by mutableStateOf(false)
     var screen_infofav by mutableStateOf(false)
 
-    var selectedCocktailId by mutableStateOf<String?>(null)
-
     var selectedNavItem by mutableStateOf(-1)
 
     var verifconnexion by mutableStateOf(false)
@@ -91,19 +88,14 @@ class CocktailsViewModel : ViewModel() {
         }
     }
 
-    fun getByID(name: String) {
+    fun updateSelectedCocktailById(id: String) {
         isLoading.value = true // Définissez isLoading sur true pour afficher l'indicateur de chargement
         viewModelScope.launch {
             val apiService = APIService.retrofitCocktailsService
-            if(screen_infohome)
-                _selectedCocktailhome.value=apiService.fullCocktailById(name)
-            else if(screen_infofav) {
-                _selectedCocktailfav.value=apiService.fullCocktailById(name)
-            }
-            else if (screen_infosearch) {
-                _selectedCocktailsearch.value=apiService.fullCocktailById(name)
-            }
+            _selectedCocktail.value=apiService.fullCocktailById(id)
+            selectedCocktail = _selectedCocktail.value.drinks.firstOrNull()
         }
+        isLoading.value = false
     }
 
 

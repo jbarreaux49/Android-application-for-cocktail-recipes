@@ -14,19 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalAbsoluteTonalElevation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -48,6 +42,7 @@ import com.example.appapi.ui.components.screens.ShowEcranFavoris
 import com.example.appapi.ui.components.screens.ShowEcranProfil
 import com.example.appapi.ui.components.screens.ShowRegisterScreen
 import com.example.appapi.ui.theme.AppAPITheme
+import kotlin.math.log
 
 val accentColor = Color(240, 73, 106)
 
@@ -140,7 +135,8 @@ fun App(
                 }
             }
             composable("recipe/{idDrink}", arguments = listOf(navArgument("idDrink") { type = NavType.StringType })) {
-                viewModel.selectedCocktailId = it.arguments?.getString("idDrink")
+                Log.d("SAM", "RouteRecipeID: ${it.arguments?.getString("idDrink")}")
+                viewModel.updateSelectedCocktailById("${it.arguments?.getString("idDrink")}")
                 RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
             }
         }
@@ -201,7 +197,9 @@ fun BottomBar(contextForToast: Context, navController: NavHostController,viewMod
                     Icon(
                         painter = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp).background(Color.Transparent),
+                        modifier = Modifier
+                            .size(20.dp)
+                            .background(Color.Transparent),
                     ) },
                 label = {
                     Text(

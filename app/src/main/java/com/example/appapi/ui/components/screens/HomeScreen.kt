@@ -81,7 +81,7 @@ fun HomeScreen(navController: NavHostController, viewModel: CocktailsViewModel, 
             Spacer(modifier = Modifier.size(space))
             categories(viewModel)
             Spacer(modifier = Modifier.size(space))
-            highlightedCocktail(viewModel = viewModel)
+            highlightedCocktail(navController = navController, viewModel = viewModel)
         }
     }
 }
@@ -202,7 +202,7 @@ fun categories(viewModel: CocktailsViewModel){
 }
 
 @Composable
-fun highlightedCocktail(viewModel: CocktailsViewModel) {
+fun highlightedCocktail(navController: NavHostController, viewModel: CocktailsViewModel) {
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -222,7 +222,14 @@ fun highlightedCocktail(viewModel: CocktailsViewModel) {
             val firstCokctail_preview= "$firstCocktail_string/preview" ?: ""
             val firstCocktail_difficulty = firstCocktail.computeDifficulty()
             Log.d("SAM", "highlightedCocktail: ${firstCocktail_difficulty}")
-            bigCard(imageUrl = firstCokctail_preview, textName = firstCocktail.strDrink, textCategory = "${firstCocktail.strCategory}", difficulty = firstCocktail_difficulty, date = "${firstCocktail.dateModified}",viewModel, id = firstCocktail.idDrink)
+            Box(modifier = Modifier.
+                clickable {
+                    val idDrink = firstCocktail.idDrink
+                    navController.navigate("recipe/$idDrink")
+                }
+            ){
+                bigCard(imageUrl = firstCokctail_preview, textName = firstCocktail.strDrink, textCategory = "${firstCocktail.strCategory}", difficulty = firstCocktail_difficulty, date = "${firstCocktail.dateModified}",viewModel, id = firstCocktail.idDrink)
+            }
         }
     }
 }
@@ -261,10 +268,6 @@ fun bigCard(
             .fillMaxHeight(0.9f)
             .shadow(5.dp, RoundedCornerShape(18.dp))
             .background(Color.White, RoundedCornerShape(18.dp))
-            .clickable {
-                viewModel.screen_infohome=true
-                viewModel.getByID(id)
-            }
     ) {
         //The image
         Box(

@@ -66,7 +66,7 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
                                         .weight(1f)
                                         .clickable {
                                             cocktailrvm.screen_infofav=true
-                                            cocktailrvm.getByID("${rvm.ListeFav[index].id_cocktail}")
+                                            cocktailrvm.updateSelectedCocktailById("${rvm.ListeFav[index].id_cocktail}")
                                         }
                                     //.background(Color.Yellow)
                                 ) {
@@ -87,7 +87,7 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
                                             .weight(1f)
                                             .clickable {
                                                 cocktailrvm.screen_infofav=true
-                                                cocktailrvm.getByID("${rvm.ListeFav[index+1].id_cocktail}")
+                                                cocktailrvm.updateSelectedCocktailById("${rvm.ListeFav[index+1].id_cocktail}")
                                             }
                                     ) {
                                             smallCard(
