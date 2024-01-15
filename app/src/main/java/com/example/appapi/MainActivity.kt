@@ -10,6 +10,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -188,7 +191,8 @@ fun BottomBar(contextForToast: Context, navController: NavHostController,viewMod
 
     NavigationBar (
         containerColor = Color.White,
-        modifier = Modifier.clip(RoundedCornerShape(18.dp, 18.dp, 0.dp, 0.dp)),
+        modifier = Modifier
+            .clip(RoundedCornerShape(18.dp, 18.dp, 0.dp, 0.dp))
     ){
         navigationItems.forEachIndexed { index, item ->
             val icon = painterResource(id = item.iconRes)
@@ -226,6 +230,7 @@ fun BottomBar(contextForToast: Context, navController: NavHostController,viewMod
                         unselectedIconColor = Color.Gray,
                         unselectedTextColor = Color.Gray
                     ),
+
             )
         }
     }

@@ -48,6 +48,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -250,6 +251,9 @@ fun AccountNameNotConnectedPreview(){
     accountName(rvm = fakeBddViewModel)
 }
 
+/**
+ * Contain the content and the header (absolute position)
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun Content(navController:NavHostController, viewModel : CocktailsViewModel, bddViewModel: BddViewModel, content: @Composable (Modifier) -> Unit) {
@@ -278,23 +282,30 @@ fun Content(navController:NavHostController, viewModel : CocktailsViewModel, bdd
             content(Modifier)
             Spacer(modifier = Modifier.size(90.dp))
         }
+        header(navController,viewModel,bddViewModel)
+    }
+}
+
+/**
+ * Composant of both accountname and searchbar
+ */
+@Composable
+fun header(navController:NavHostController, viewModel:CocktailsViewModel, bddViewModel: BddViewModel){
+    Column (
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White, shape = RoundedCornerShape(0.dp, 0.dp, 18.dp, 18.dp))
+            .padding(bottom = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Column (
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Column (
-                modifier= Modifier
-                    .fillMaxWidth(0.95f)
-            ){
-                accountName(bddViewModel)
-                searchBar(navController, viewModel)
-            }
-            Spacer(modifier = Modifier.size(10.dp))
+            modifier= Modifier
+                .fillMaxWidth(0.95f)
+        ){
+            accountName(bddViewModel)
+            searchBar(navController, viewModel)
         }
     }
-
 }
 
 /**

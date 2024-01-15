@@ -20,11 +20,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
 import com.example.appapi.BddViewModel
 import com.example.appapi.CocktailsViewModel
+import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.accountName
 import kotlinx.coroutines.launch
 
+@Composable
+fun FavoritesScreen(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel){
+    val space = 10.dp
+
+    Content(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel) {
+        Spacer(modifier = Modifier.size(space))
+    }
+}
 
 @SuppressLint("CoroutineCreationDuringComposition")
 @Composable

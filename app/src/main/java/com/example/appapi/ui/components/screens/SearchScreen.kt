@@ -42,11 +42,14 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.appapi.BddViewModel
+import com.example.appapi.Cocktail
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.previousDestination
+import com.example.appapi.routeFavorites
+import com.example.appapi.routeSearch
 import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
@@ -58,7 +61,7 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel,bddVi
     val space = 10.dp
     Content(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel){
         Spacer(modifier = Modifier.size(space))
-        feed(navController = navController, viewModel = viewModel, isGrid = viewModel.isGrid)
+        feed(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel, isGrid = viewModel.isGrid)
     }
 }
 
@@ -85,12 +88,20 @@ fun SearchPreviewList() {
 //TODO Move it to Shared when design is finished
 //TODO Replace smallCardPreview with smallCardPreview + data and use lazy column
 @Composable
-fun feed(navController : NavHostController, viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
-    viewModel.cocktails.value.drinks.forEachIndexed { index, cocktail ->
+fun feed(navController : NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel, isGrid: MutableState<Boolean>){
+    var cocktailsToDisplay : List<Cocktail>
+    if (navController.currentDestination?.route == routeFavorites){
+        cocktailsToDisplay = viewModel.cocktails.value.drinks
+    }
+    else{
+        cocktailsToDisplay = viewModel.cocktails.value.drinks
+    }
+
+    cocktailsToDisplay.forEachIndexed { index, cocktail ->
         if (isGrid.value) {
             var size = 1f
             if (index % 2 == 0) {
-                if (index + 1 < viewModel.cocktails.value.drinks.size) {
+                if (index + 1 < cocktailsToDisplay.size) {
                     size = 1f
                 } else {
                     size = 0.5f
@@ -111,28 +122,28 @@ fun feed(navController : NavHostController, viewModel: CocktailsViewModel, isGri
                 else filter=""
                 Column(modifier = Modifier.fillMaxWidth(size)) {
                     Row() {
-                        val cocktailLeft = viewModel.cocktails.value.drinks[index]
+                        val cocktailLeft = cocktailsToDisplay[index]
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable {
-                                    val idDrink = viewModel.cocktails.value.drinks[index].idDrink
+                                    val idDrink = cocktailLeft.idDrink
                                     navController.navigate("recipe/$idDrink")
                                 }
                         ) {
                             if(filter=="") {
                                 smallCard(
-                                    "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
-                                    textName = viewModel.cocktails.value.drinks[index].strDrink,
-                                    glass = "${viewModel.cocktails.value.drinks[index].strCategory}",
-                                    difficulty = cocktail.computeDifficulty(),
-                                    date = "${viewModel.cocktails.value.drinks[index].dateModified}"
+                                    "${cocktailLeft.strDrinkThumb}/preview",
+                                    textName = cocktailLeft.strDrink,
+                                    glass = "${cocktailLeft.strCategory}",
+                                    difficulty = cocktailLeft.computeDifficulty(),
+                                    date = "${cocktailLeft.dateModified}"
                                 )
                             }
                             else {
                                 smallCard(
-                                    "${viewModel.cocktails.value.drinks[index].strDrinkThumb}/preview",
-                                    textName = viewModel.cocktails.value.drinks[index].strDrink,
+                                    "${cocktailLeft.strDrinkThumb}/preview",
+                                    textName = cocktailLeft.strDrink,
                                     glass = filter,
                                     difficulty = null,
                                     date = null
@@ -141,28 +152,28 @@ fun feed(navController : NavHostController, viewModel: CocktailsViewModel, isGri
                         }
 
                         Spacer(modifier = Modifier.width(10.dp))
-                        if (index + 1 < viewModel.cocktails.value.drinks.size) {
-                            val cocktailRight = viewModel.cocktails.value.drinks[index + 1]
+                        if (index + 1 < cocktailsToDisplay.size) {
+                            val cocktailRight = cocktailsToDisplay[index+1]
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clickable {
-                                        val idDrink = viewModel.cocktails.value.drinks[index+1].idDrink
+                                        val idDrink = cocktailRight.idDrink
                                         navController.navigate("recipe/$idDrink")
                                     }
                             ) {
                                 if(filter=="") {
                                     smallCard(
-                                        "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
-                                        textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
-                                        glass = "${viewModel.cocktails.value.drinks[index + 1].strCategory}",
-                                        difficulty = cocktail.computeDifficulty(),
-                                        date = "${viewModel.cocktails.value.drinks[index + 1].dateModified}"
+                                        "${cocktailRight.strDrinkThumb}/preview",
+                                        textName = cocktailRight.strDrink,
+                                        glass = "${cocktailRight.strCategory}",
+                                        difficulty = cocktailRight.computeDifficulty(),
+                                        date = "${cocktailRight.dateModified}"
                                     )
                                 } else {
                                     smallCard(
-                                        "${viewModel.cocktails.value.drinks[index + 1].strDrinkThumb}/preview",
-                                        textName = viewModel.cocktails.value.drinks[index + 1].strDrink,
+                                        "${cocktailRight.strDrinkThumb}/preview",
+                                        textName = cocktailRight.strDrink,
                                         glass = filter,
                                         difficulty = null,
                                         date = null
@@ -205,7 +216,7 @@ fun feed(navController : NavHostController, viewModel: CocktailsViewModel, isGri
                     textName = cocktail.strDrink,
                     textCategory = filter,
                     difficulty = null,
-                    date = null,
+                    date = "",
                     textIngredients = cocktail.getIngredients()
                         .joinToString(separator = "\n") { "· $it" }
                 )
@@ -270,7 +281,6 @@ fun smallCard(imageUrl : String?, textName : String, glass : String, difficulty 
                 style = MaterialTheme.typography.bodyLarge,
                 fontSize = fontSize
             )
-            Spacer(modifier = Modifier.size(5.dp))
             if (difficulty != null) {
                 stars(16.dp, difficulty, accentColor)
             }
@@ -305,10 +315,9 @@ fun smallCardPreview(){
 }
 
 @Composable
-fun largeCard(imageUrl : String?, textName : String, textCategory : String, textIngredients : String = "", difficulty : Int?, date: String?) {
-    val configuration = LocalConfiguration.current
-    val screenWidth: Dp = configuration.screenWidthDp.dp
+fun largeCard(imageUrl : String?, textName : String, textCategory : String, textIngredients : String = "", difficulty : Int?, date: String) {
     val fontSize = 12.sp
+    val dateDay = date.split(" ")[0]
 
     Box(
         modifier = Modifier
@@ -387,14 +396,12 @@ fun largeCard(imageUrl : String?, textName : String, textCategory : String, text
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    if (date != null) {
-                        Text(
-                            text = date,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = Color.Gray,
-                            fontSize = fontSize.times(0.8),
-                        )
-                    }
+                    Text(
+                        text = dateDay,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.Gray,
+                        fontSize = fontSize.times(0.8),
+                    )
                 }
             }
         }
