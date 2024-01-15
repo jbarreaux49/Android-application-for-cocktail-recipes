@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,12 +46,9 @@ import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
-import com.example.appapi.previousDestination
 import com.example.appapi.routeFavorites
-import com.example.appapi.routeSearch
+import com.example.appapi.routeRecipe
 import com.example.appapi.ui.components.Content
-import com.example.appapi.ui.components.accountName
-import com.example.appapi.ui.components.searchBar
 import com.example.appapi.ui.components.stars
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -127,8 +123,10 @@ fun feed(navController : NavHostController, viewModel: CocktailsViewModel, bddVi
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable {
-                                    val idDrink = cocktailLeft.idDrink
-                                    navController.navigate("recipe/$idDrink")
+                                    viewModel.selectedCocktail = cocktailLeft
+                                    navController.navigate("${routeRecipe}/-1")//Write "/-1"  due to not usefully to get id through API cause we already had Cocktail under our mouse
+                                    /*val idDrink = cocktailLeft.idDrink//TODO Attention si on fait ça et que c'est pas des cocktail ça va pas fonctionner dans le reciepe, faut gerer les Faux cocktails
+                                    navController.navigate("recipe/$idDrink")*///TODO Repasser en mode viewmodel pour connaitre l'ensembles des infos de celui selectionné direct. Mais pour les ID stoqué (Fav) ou Obtenue (Categories) On va les call API 2 par secondes et les charger au fur et à mesure
                                 }
                         ) {
                             if(filter=="") {
@@ -158,8 +156,10 @@ fun feed(navController : NavHostController, viewModel: CocktailsViewModel, bddVi
                                 modifier = Modifier
                                     .weight(1f)
                                     .clickable {
-                                        val idDrink = cocktailRight.idDrink
-                                        navController.navigate("recipe/$idDrink")
+                                        viewModel.selectedCocktail = cocktailRight
+                                        navController.navigate("${routeRecipe}/-1")
+                                        /*val idDrink = cocktailRight.idDrink
+                                        navController.navigate("recipe/$idDrink")*/
                                     }
                             ) {
                                 if(filter=="") {

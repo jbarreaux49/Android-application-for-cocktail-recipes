@@ -52,6 +52,7 @@ import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
+import com.example.appapi.routeRecipe
 import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
@@ -209,8 +210,10 @@ fun highlightedCocktail(navController: NavHostController, viewModel: CocktailsVi
             Log.d("SAM", "highlightedCocktail: ${firstCocktail_difficulty}")
             Box(modifier = Modifier.
                 clickable {
-                    val idDrink = firstCocktail.idDrink
-                    navController.navigate("recipe/$idDrink")
+                    viewModel.selectedCocktail = firstCocktail
+                    navController.navigate("$routeRecipe/-1")
+                    /*val idDrink = firstCocktail.idDrink
+                    navController.navigate("recipe/$idDrink")*/
                 }
             ){
                 bigCard(imageUrl = firstCokctail_preview, textName = firstCocktail.strDrink, textCategory = "${firstCocktail.strCategory}", difficulty = firstCocktail_difficulty, date = "${firstCocktail.dateModified}")

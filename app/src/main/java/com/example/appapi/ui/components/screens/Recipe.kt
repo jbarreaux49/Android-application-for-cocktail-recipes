@@ -45,13 +45,23 @@ import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.model.Fav
 import com.example.appapi.data.repository.FakeRepository
+import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.backAndFavButtons
 import com.example.appapi.ui.components.stars
 import kotlinx.coroutines.launch
 
+@Composable
+fun RecipeScreen(navController: NavHostController, viewModel: CocktailsViewModel,bddViewModel: BddViewModel){
+    val space = 10.dp
+    Content(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel){
+        Spacer(modifier = Modifier.size(space))
+        Recipe(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+    }
+}
+
 // Change between recipe, reload all components due to mvvm
 @Composable
-fun RecipeScreen(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
+fun Recipe(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
     val coroutineScope = rememberCoroutineScope()
     var cocktail : Cocktail? = viewModel.selectedCocktail
     var id_cocktail="0"
@@ -215,7 +225,7 @@ fun RecipePreview(){
     )
     val fakeViewModel = CocktailsViewModel()
     //fakeViewModel.selectedCocktail.value.drinks.firstOrNull()= testCocktail
-    RecipeScreen(navController = rememberNavController(), viewModel = fakeViewModel, rvm =fakeBddViewModel)
+    Recipe(navController = rememberNavController(), viewModel = fakeViewModel, rvm =fakeBddViewModel)
 }
 
 @Composable
@@ -326,9 +336,8 @@ fun RecipeIngredient(ingredients: List<Pair<String, String>>){
             fontSize = fontSize
         )
         Spacer(modifier = Modifier.size(spaceBetween))
-        LazyColumn {
-            var index = 0
-            items(ingredients) { (ingredient, measure) ->
+        Column {
+            ingredients.forEachIndexed { index, (ingredient, measure) ->
                 Row (
                     verticalAlignment = Alignment.CenterVertically
                 ){
@@ -373,7 +382,6 @@ fun RecipeIngredient(ingredients: List<Pair<String, String>>){
                 if (index < ingredients.size - 1) {
                     Spacer(modifier = Modifier.size(spaceBetween))
                 }
-                index += 1
             }
         }
     }

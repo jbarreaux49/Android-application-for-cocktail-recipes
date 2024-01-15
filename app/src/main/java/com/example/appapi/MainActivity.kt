@@ -10,9 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,19 +36,20 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.screens.HomeScreen
+import com.example.appapi.ui.components.screens.Recipe
 import com.example.appapi.ui.components.screens.RecipeScreen
 import com.example.appapi.ui.components.screens.Search
 import com.example.appapi.ui.components.screens.ShowEcranFavoris
 import com.example.appapi.ui.components.screens.ShowEcranProfil
 import com.example.appapi.ui.components.screens.ShowRegisterScreen
 import com.example.appapi.ui.theme.AppAPITheme
-import kotlin.math.log
 
 val accentColor = Color(240, 73, 106)
 
 val routeHome = "home"
 val routeSearch = "search"
 val routeFavorites = "favorites"
+val routeRecipe = "recipe"
 
 class MainActivity : ComponentActivity() {
 
@@ -105,7 +103,7 @@ fun App(
                 viewModel.screen_infofav=false
                 viewModel.screen_infosearch=false
                 if(viewModel.screen_infohome) {
-                    RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                    RecipeScreen(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel)
                 }else {
                     HomeScreen(navController, viewModel, bddViewModel)
                 }
@@ -115,7 +113,7 @@ fun App(
                 viewModel.screen_infohome=false
                 viewModel.screen_infofav=false
                 if(viewModel.screen_infosearch) {
-                    RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                    RecipeScreen(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel)
                 } else {
                     Search(navController, viewModel = viewModel, bddViewModel = bddViewModel)
                 }
@@ -130,17 +128,20 @@ fun App(
                     ShowRegisterScreen(rvm = bddViewModel)
                 }else if(bddViewModel.screenfavoris) {
                     if(viewModel.screen_infofav){
-                        RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                        RecipeScreen(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel)
                     }
                     else {
                         ShowEcranFavoris(rvm = bddViewModel, viewModel)
                     }
                 }
             }
-            composable("recipe/{idDrink}", arguments = listOf(navArgument("idDrink") { type = NavType.StringType })) {
-                Log.d("SAM", "RouteRecipeID: ${it.arguments?.getString("idDrink")}")
-                viewModel.updateSelectedCocktailById("${it.arguments?.getString("idDrink")}")
-                RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+            composable("${routeRecipe}/{idDrink}", arguments = listOf(navArgument("idDrink") { type = NavType.StringType })) {
+                val idDrink = it.arguments?.getString("idDrink")
+                Log.d("SAM", "IDDrink: ${idDrink}")
+                if (idDrink != "-1") {
+                    viewModel.updateSelectedCocktailById("$idDrink")
+                }
+                RecipeScreen(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel)
             }
         }
     }
