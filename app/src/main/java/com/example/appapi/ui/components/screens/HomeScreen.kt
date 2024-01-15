@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -221,11 +222,12 @@ fun highlightedCocktail(viewModel: CocktailsViewModel) {
             val firstCokctail_preview= "$firstCocktail_string/preview" ?: ""
             val firstCocktail_difficulty = firstCocktail.computeDifficulty()
             Log.d("SAM", "highlightedCocktail: ${firstCocktail_difficulty}")
-            bigCard(imageUrl = firstCokctail_preview, textName = firstCocktail.strDrink, textCategory = "${firstCocktail.strCategory}", difficulty = firstCocktail_difficulty, date = "${firstCocktail.dateModified}")
+            bigCard(imageUrl = firstCokctail_preview, textName = firstCocktail.strDrink, textCategory = "${firstCocktail.strCategory}", difficulty = firstCocktail_difficulty, date = "${firstCocktail.dateModified}",viewModel, id = firstCocktail.idDrink)
         }
     }
 }
 
+/*
 @Preview(showBackground = true)
 @Composable
 fun bigCardPreview(){
@@ -236,9 +238,15 @@ fun bigCardPreview(){
     var date = "15-10-2022"
     bigCard(imageUrl = imageUrl, textName = textName, textCategory = textCategory, difficulty = difficulty, date = date)
 }
+*/
+
 
 @Composable
-fun bigCard(imageUrl: String?, textName: String, textCategory: String, difficulty: Int, date: String) {
+fun bigCard(
+    imageUrl: String?, textName: String, textCategory: String, difficulty: Int, date: String,
+    viewModel: CocktailsViewModel,
+    id: String
+) {
     val configuration = LocalConfiguration.current
     val screenWidth: Dp = configuration.screenWidthDp.dp
     val fontSize = 20.sp
@@ -253,6 +261,10 @@ fun bigCard(imageUrl: String?, textName: String, textCategory: String, difficult
             .fillMaxHeight(0.9f)
             .shadow(5.dp, RoundedCornerShape(18.dp))
             .background(Color.White, RoundedCornerShape(18.dp))
+            .clickable {
+                viewModel.screen_infohome=true
+                viewModel.getByID(id)
+            }
     ) {
         //The image
         Box(

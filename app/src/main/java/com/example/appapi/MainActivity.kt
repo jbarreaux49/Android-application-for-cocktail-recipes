@@ -34,6 +34,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.screens.HomeScreen
+import com.example.appapi.ui.components.screens.Recipe
 import com.example.appapi.ui.components.screens.Search
 import com.example.appapi.ui.components.screens.ShowEcranFavoris
 import com.example.appapi.ui.components.screens.ShowEcranProfil
@@ -81,7 +82,7 @@ fun App(
     val contextForToast = LocalContext.current.applicationContext
 
     Scaffold (
-        bottomBar = {BottomBar(contextForToast = contextForToast, navController = navController)},
+        bottomBar = {BottomBar(contextForToast = contextForToast, navController = navController,viewModel)},
     ){
         NavHost(
             modifier = modifier,
@@ -89,18 +90,37 @@ fun App(
             startDestination = startDestination
         ){
             composable("home"){
-                HomeScreen(navController,viewModel,bddViewModel)
+                viewModel.screen_infofav=false
+                viewModel.screen_infosearch=false
+                if(viewModel.screen_infohome) {
+                    Recipe(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                }else {
+                    HomeScreen(navController, viewModel, bddViewModel)
+                }
             }
             composable("search"){
-                Search(navController, viewModel = viewModel , rvm = bddViewModel)
+                viewModel.screen_infohome=false
+                viewModel.screen_infofav=false
+                if(viewModel.screen_infosearch) {
+                    Recipe(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                } else {
+                    Search(navController, viewModel = viewModel, rvm = bddViewModel)
+                }
             }
             composable("favorites"){
+                viewModel.screen_infohome=false
+                viewModel.screen_infosearch=false
                 if(bddViewModel.screencree_profil) {
                     ShowEcranProfil(rvm = bddViewModel)
                 }else if(bddViewModel.screenconnexion) {
                     ShowRegisterScreen(rvm = bddViewModel)
                 }else if(bddViewModel.screenfavoris) {
-                    ShowEcranFavoris(rvm = bddViewModel,viewModel)
+                    if(viewModel.screen_infofav){
+                        Recipe(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                    }
+                    else {
+                        ShowEcranFavoris(rvm = bddViewModel, viewModel)
+                    }
                 }
             }
         }
@@ -120,7 +140,7 @@ fun HomePreview(){
     val viewModel = CocktailsViewModel()
     val startDestination = "home"
     Scaffold (
-        bottomBar = {BottomBar(contextForToast = contextForToast, navController = navController)},
+        bottomBar = {BottomBar(contextForToast = contextForToast, navController = navController,viewModel)},
     ){
         NavHost(
             modifier = Modifier,
@@ -136,10 +156,19 @@ fun HomePreview(){
 
 
 @Composable
-fun BottomBar(contextForToast: Context, navController: NavHostController) {
+fun BottomBar(contextForToast: Context, navController: NavHostController,viewModel: CocktailsViewModel) {
     // Need context to display toast
     // Keep in mind the selected item
     var selectedItem by rememberSaveable { mutableStateOf(-1) }
+
+    if(viewModel.isSearchActive) {
+        selectedItem=1
+    }
+    if(viewModel.verifconnexion) {
+        selectedItem=2
+    }
+    viewModel.verifconnexion=false
+    viewModel.isSearchActive=false
 
     // List of items in the bar
     val navigationItems = listOf(

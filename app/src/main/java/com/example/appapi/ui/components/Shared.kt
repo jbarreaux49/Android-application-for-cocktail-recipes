@@ -126,6 +126,7 @@ fun searchBar(navController: NavHostController,cocktailsViewModel: CocktailsView
                 cocktailsViewModel.splitStringByColon(cocktailsViewModel.text.value)
                 if (navController.currentDestination?.route != "search") {
                     navController.navigate("search")
+                    cocktailsViewModel.isSearchActive = true
                 }
             },
             shape = RoundedCornerShape(5.dp),

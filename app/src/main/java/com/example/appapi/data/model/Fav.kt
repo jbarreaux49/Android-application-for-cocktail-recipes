@@ -12,7 +12,7 @@ import com.example.appapi.Utils.Companion.FAV_TABLE
 )
 data class Fav(
     val id: Int,
-    val id_cocktail: Int,
+    val id_cocktail: String,
     val name: String,
     val adresseimage: String,
     val date: String,

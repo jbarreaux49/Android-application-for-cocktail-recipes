@@ -2,6 +2,7 @@ package com.example.appapi.ui.components.screens
 
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,10 +45,8 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
             if (rvm != null) {
                 accountName(rvm)
             }
-            Row {
-                ShowButton3(rvm = rvm)
-                ShowButton4(rvm = rvm)
-            }
+            //ShowButton3(rvm = rvm)
+            ShowButton4(rvm = rvm)
             Spacer(modifier = Modifier.size(space))
             Spacer(modifier = Modifier.size(space))
             Log.d("JB", "Taille ListeFav ${rvm.ListeFav.size}")
@@ -66,6 +65,10 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
+                                        .clickable {
+                                            cocktailrvm.screen_infofav=true
+                                            cocktailrvm.getByID("${rvm.ListeFav[index].id_cocktail}")
+                                        }
                                     //.background(Color.Yellow)
                                 ) {
                                         smallCard(
@@ -83,6 +86,10 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
+                                            .clickable {
+                                                cocktailrvm.screen_infofav=true
+                                                cocktailrvm.getByID("${rvm.ListeFav[index+1].id_cocktail}")
+                                            }
                                     ) {
                                             smallCard(
                                                 imageUrl = rvm.ListeFav[index+1].adresseimage,
@@ -117,8 +124,6 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
 private fun ShowButton4(
     rvm: BddViewModel,
 ) {
-    val coroutineScope = rememberCoroutineScope()
-
     Button(
         onClick = {
             rvm.deconnecter()
@@ -143,28 +148,6 @@ private fun ShowButton3(
                 coroutineScope.launch {
                     Log.d("JB", "Taille de la liste constante avant l'ajout : ${rvm.ListeFav.size}")
 
-                    var fav = Fav(id = rvm.idUser, name = "test", id_cocktail =11007, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav2 = Fav(id = rvm.idUser, name = "test", id_cocktail =11008, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav3 = Fav(id = rvm.idUser, name = "test", id_cocktail =11009, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav4 = Fav(id = rvm.idUser, name = "test", id_cocktail =11010, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav5 = Fav(id = rvm.idUser, name = "test", id_cocktail =11011, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav6 = Fav(id = rvm.idUser, name = "test", id_cocktail =11012, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav7 = Fav(id = rvm.idUser, name = "test", id_cocktail =11013, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav8 = Fav(id = rvm.idUser, name = "test", id_cocktail =11014, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav9 = Fav(id = rvm.idUser, name = "test", id_cocktail =11015, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav10 = Fav(id = rvm.idUser, name = "test", id_cocktail =11016, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    var fav11 = Fav(id = rvm.idUser, name = "test", id_cocktail =11017, categorie = "test", adresseimage = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview", date = "oui", difficulte = 0)
-                    rvm.addFav(fav)
-                    rvm.addFav(fav2)
-                    rvm.addFav(fav3)
-                    rvm.addFav(fav4)
-                    rvm.addFav(fav5)
-                    rvm.addFav(fav6)
-                    rvm.addFav(fav7)
-                    rvm.addFav(fav8)
-                    rvm.addFav(fav9)
-                    rvm.addFav(fav10)
-                    rvm.addFav(fav11)
                 }
             }
         },

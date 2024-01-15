@@ -3,6 +3,7 @@ package com.example.appapi.ui.components.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,6 +123,10 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                         Box(
                             modifier = Modifier
                                 .weight(1f)
+                                .clickable {
+                                    viewModel.screen_infosearch=true
+                                    viewModel.getByID(viewModel.cocktails.value.drinks[index].idDrink)
+                                }
                         ) {
                             if(filter=="") {
                                 smallCard(
@@ -149,6 +154,10 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
+                                    .clickable {
+                                        viewModel.screen_infosearch=true
+                                        viewModel.getByID(viewModel.cocktails.value.drinks[index+1].idDrink)
+                                    }
                             ) {
                                 if(filter=="") {
                                     smallCard(
@@ -228,7 +237,8 @@ fun smallCard(imageUrl : String?, textName : String, glass : String, difficulty 
             )
             .fillMaxWidth(1f)
             .shadow(5.dp, RoundedCornerShape(18.dp))
-            .background(Color.White, RoundedCornerShape(18.dp))
+            .background(Color.White, RoundedCornerShape(18.dp)),
+
     ) {
         //The image
         AsyncImage(

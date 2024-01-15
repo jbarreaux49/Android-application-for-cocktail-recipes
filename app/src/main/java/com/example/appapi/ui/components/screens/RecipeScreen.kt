@@ -21,6 +21,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,14 +44,29 @@ import com.example.appapi.Cocktail
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
+import com.example.appapi.data.model.Fav
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.stars
+import kotlinx.coroutines.launch
 
 // Change between recipe, reload all components due to mvvm
 @Composable
 fun Recipe(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
-    val cocktail : Cocktail? = viewModel.selectedCocktail.value
-
+    val coroutineScope = rememberCoroutineScope()
+    var cocktail : Cocktail? = null
+    if(viewModel.screen_infohome) {
+        cocktail= viewModel._selectedCocktailhome.value.drinks.firstOrNull()
+    }
+    else if(viewModel.screen_infofav) {
+        cocktail= viewModel._selectedCocktailfav.value.drinks.firstOrNull()
+    }
+    else if (viewModel.screen_infosearch) {
+        cocktail= viewModel._selectedCocktailsearch.value.drinks.firstOrNull()
+    }
+    var id_cocktail="0"
+    if(cocktail!=null) {
+        id_cocktail = cocktail.idDrink
+    }
     val imageUrl = "${cocktail?.strDrinkThumb}/preview"
     val name = "${cocktail?.strDrink}"
     val category = "${cocktail?.strCategory}"
@@ -70,6 +86,38 @@ fun Recipe(navController: NavHostController, viewModel: CocktailsViewModel, rvm:
             modifier = Modifier
                 .fillMaxWidth(0.95f),
         ){
+            Row {
+                Button(onClick = {
+                    if(viewModel.screen_infohome) {
+                        viewModel.screen_infohome=false
+                    }
+                    else if(viewModel.screen_infofav) {
+                        viewModel.screen_infofav=false
+                    }
+                    else if (viewModel.screen_infosearch) {
+                        viewModel.screen_infosearch=false
+                    }
+                }) {
+                    Text(text = "Retour")
+                }
+
+                if(!viewModel.screen_infofav) {
+                    Button(onClick = {
+                        if(rvm.allowaddfav()) {
+                            var fav = Fav(rvm.idUser,name=name, id_cocktail = id_cocktail, adresseimage = imageUrl, date = date, categorie = category, difficulte = difficulty)
+                            coroutineScope.launch {
+                                rvm.addFav(fav)
+                            }
+                        }
+                        else {
+                            navController.navigate("favorites")
+                            viewModel.verifconnexion = true
+                        }
+                    }) {
+                        Text(text = "Addtest")
+                    }
+                }
+            }
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -175,7 +223,7 @@ fun RecipePreview(){
         dateModified = "2024-01-14"
     )
     val fakeViewModel = CocktailsViewModel()
-    fakeViewModel.selectedCocktail.value = testCocktail
+    //fakeViewModel.selectedCocktail.value.drinks.firstOrNull()= testCocktail
     Recipe(navController = rememberNavController(),viewModel = fakeViewModel, rvm=fakeBddViewModel)
 }
 
@@ -320,7 +368,8 @@ fun RecipeIngredient(ingredients: List<Pair<String, String>>){
                                 end = 15.dp,
                                 bottom = 10.dp
 
-                            ).fillMaxWidth(),
+                            )
+                            .fillMaxWidth(),
                         style = MaterialTheme.typography.bodyLarge,
                         fontSize= fontSize,
                     )
@@ -371,7 +420,8 @@ fun RecipeInstructions(instructions : String){
                     end = 15.dp,
                     bottom = 10.dp
 
-                ).fillMaxWidth(),
+                )
+                .fillMaxWidth(),
             style = MaterialTheme.typography.bodyLarge,
             fontSize= fontSize,
         )

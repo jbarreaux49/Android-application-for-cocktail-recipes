@@ -43,13 +43,20 @@ class CocktailsViewModel : ViewModel() {
     val random: State<Cocktails> = _random_cocktails
 
 
+
+
     // message d'erreur éventuel
     var errorMessage: String by mutableStateOf("")
 
     // pour savoir si on doit afficher une attente ou non
     val isLoading: MutableState<Boolean> = mutableStateOf(false)
 
+    var isSearchActive by mutableStateOf(false)
+
+
     var text: MutableState<String> = mutableStateOf("")
+
+
 
     /**
      * Representation of cards in search and favorites screens
@@ -59,7 +66,21 @@ class CocktailsViewModel : ViewModel() {
     /**
      * Represent the selected cocktail for the recipe screen (detailed view of a recipe). Null by default
      */
-    var selectedCocktail: MutableState<Cocktail?> = mutableStateOf<Cocktail?>(null)
+    val _selectedCocktailsearch= mutableStateOf(Cocktails(listOf()))
+    var selectedCocktailsearch: State<Cocktails> = _selectedCocktailsearch
+
+    val _selectedCocktailfav= mutableStateOf(Cocktails(listOf()))
+    var selectedCocktailfav: State<Cocktails> = _selectedCocktailfav
+
+    val _selectedCocktailhome= mutableStateOf(Cocktails(listOf()))
+    var selectedCocktailhome: State<Cocktails> = _selectedCocktailhome
+
+    var screen_infosearch by mutableStateOf(false)
+    var screen_infohome by mutableStateOf(false)
+    var screen_infofav by mutableStateOf(false)
+
+
+    var verifconnexion by mutableStateOf(false)
 
     init {
         Log.d("JB", "oui")
@@ -90,6 +111,21 @@ class CocktailsViewModel : ViewModel() {
         }
     }
 
+    fun getByID(name: String) {
+        isLoading.value = true // Définissez isLoading sur true pour afficher l'indicateur de chargement
+        viewModelScope.launch {
+            val apiService = APIService.retrofitCocktailsService
+            if(screen_infohome)
+                _selectedCocktailhome.value=apiService.fullCocktailById(name)
+            else if(screen_infofav) {
+                _selectedCocktailfav.value=apiService.fullCocktailById(name)
+            }
+            else if (screen_infosearch) {
+                _selectedCocktailsearch.value=apiService.fullCocktailById(name)
+            }
+        }
+    }
+
 
     fun generiquefunction(name: String,fonctionName : String) {
         isLoading.value = true // Définissez isLoading sur true pour afficher l'indicateur de chargement
@@ -100,7 +136,6 @@ class CocktailsViewModel : ViewModel() {
                     "getCocktailsbyName" ->  _cocktails.value=apiService.getCocktailsbyName(name)
                     "getCocktailsbyFirstLetter" -> _cocktails.value=apiService.getCocktailsbyFirstLetter(name)
                     "searchIngredientByName" -> _cocktails.value=apiService.searchIngredientByName(name)
-                    "fullCocktailById" -> _cocktails.value=apiService.fullCocktailById(name)
                     "ingredientById" -> _cocktails.value=apiService.ingredientById(name)
                     "randomCocktail" -> _random_cocktails.value=apiService.randomCocktail()
                     "searchByIngredient" -> _cocktails.value=apiService.searchByIngredient(name)
