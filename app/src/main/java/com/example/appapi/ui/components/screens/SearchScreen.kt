@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
+import com.example.appapi.previousDestination
 import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
@@ -66,7 +68,7 @@ fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: 
         accountName(rvm)
         searchBar(navController,viewModel)
         Spacer(modifier = Modifier.size(space))
-        feed(viewModel = viewModel, isGrid = viewModel.isGrid)
+        feed(navController = navController, viewModel = viewModel, isGrid = viewModel.isGrid)
     }
 }
 
@@ -93,7 +95,7 @@ fun SearchPreviewList() {
 //TODO Move it to Shared when design is finished
 //TODO Replace smallCardPreview with smallCardPreview + data and use lazy column
 @Composable
-fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
+fun feed(navController : NavHostController, viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
     viewModel.cocktails.value.drinks.forEachIndexed { index, cocktail ->
         if (isGrid.value) {
             var size = 1f
@@ -118,14 +120,19 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                 }
                 else filter=""
                 Column(modifier = Modifier.fillMaxWidth(size)) {
+                    Button(onClick = {
+                        previousDestination(navController, viewModel)
+                    }) {
+                        Text(text = "back")
+                    }
                     Row() {
                         val cocktailLeft = viewModel.cocktails.value.drinks[index]
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable {
-                                    viewModel.screen_infosearch=true
-                                    viewModel.getByID(viewModel.cocktails.value.drinks[index].idDrink)
+                                    val idDrink = viewModel.cocktails.value.drinks[index].idDrink
+                                    navController.navigate("recipe/$idDrink")
                                 }
                         ) {
                             if(filter=="") {
@@ -155,8 +162,8 @@ fun feed(viewModel: CocktailsViewModel, isGrid: MutableState<Boolean>){
                                 modifier = Modifier
                                     .weight(1f)
                                     .clickable {
-                                        viewModel.screen_infosearch=true
-                                        viewModel.getByID(viewModel.cocktails.value.drinks[index+1].idDrink)
+                                        viewModel.screen_infosearch = true
+                                        viewModel.getByID(viewModel.cocktails.value.drinks[index + 1].idDrink)
                                     }
                             ) {
                                 if(filter=="") {

@@ -46,6 +46,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -270,5 +271,43 @@ fun Content(content: @Composable (Modifier) -> Unit) {
         ) {
             content(Modifier)
         }
+    }
+}
+
+/**
+ * Manage the display of back and fav iconbuttons in cards
+ */
+@Composable
+fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsViewModel){
+    Row (
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(3.dp)
+    ){
+        IconButton(
+            onClick = {  },
+            content = {
+                Icon(painter = painterResource(id = R.drawable.chevron_bottom),
+                    contentDescription = "grid icon",
+                    modifier = Modifier
+                        .fillMaxSize(0.75f)
+                        .rotate(90f)
+                    ,
+                    tint = Color.Yellow
+                )
+            },
+        )
+        IconButton(
+            onClick = {  },
+            content = {
+                Icon(painter = painterResource(id = R.drawable.heart),
+                    contentDescription = "grid icon",
+                    modifier = Modifier
+                        .fillMaxSize(0.75f),
+                    tint = Color.Yellow
+                )
+            },
+        )
     }
 }

@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.appapi.BddViewModel
 import com.example.appapi.CocktailsViewModel
-import com.example.appapi.data.model.Fav
 import com.example.appapi.ui.components.accountName
 import kotlinx.coroutines.launch
 
@@ -144,7 +143,7 @@ private fun ShowButton3(
 
     Button(
         onClick = {
-            if (rvm.allowaddfav()) {
+            if (rvm.isConnected()) {
                 coroutineScope.launch {
                     Log.d("JB", "Taille de la liste constante avant l'ajout : ${rvm.ListeFav.size}")
 

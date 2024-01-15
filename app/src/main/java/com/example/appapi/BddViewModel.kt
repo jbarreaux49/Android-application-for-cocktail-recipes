@@ -148,7 +148,7 @@ class BddViewModel(private val repository: AppRepository) : ViewModel() {
     }
 
     //Pour vérifier si quelqu'un est connecté avant d'ajouter un favoris
-    fun allowaddfav(): Boolean {
+    fun isConnected(): Boolean {
         if(idUser!=-1) {
             return true
         }
@@ -198,6 +198,14 @@ class BddViewModel(private val repository: AppRepository) : ViewModel() {
     suspend fun getFavwithID(id: Int){
         val ListeFavbis=repository.getFavwithIDFromRoom(id)
         ListeFav=ListeFavbis
+    }
+
+    /**
+     * @param id of a cocktail
+     * @return True if id is in fav of the user False otherwise.
+     */
+    fun List<Fav>.containsId(id: Int): Boolean {
+        return this.any { it.id == id }
     }
 
     class BddViewModelFactory(private val repository: SipRepository) : ViewModelProvider.Factory {

@@ -4,37 +4,45 @@ package com.example.appapi
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalAbsoluteTonalElevation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.screens.HomeScreen
-import com.example.appapi.ui.components.screens.Recipe
+import com.example.appapi.ui.components.screens.RecipeScreen
 import com.example.appapi.ui.components.screens.Search
 import com.example.appapi.ui.components.screens.ShowEcranFavoris
 import com.example.appapi.ui.components.screens.ShowEcranProfil
@@ -42,6 +50,10 @@ import com.example.appapi.ui.components.screens.ShowRegisterScreen
 import com.example.appapi.ui.theme.AppAPITheme
 
 val accentColor = Color(240, 73, 106)
+
+val routeHome = "home"
+val routeSearch = "search"
+val routeFavorites = "favorites"
 
 class MainActivity : ComponentActivity() {
 
@@ -89,25 +101,29 @@ fun App(
             navController = navController,
             startDestination = startDestination
         ){
-            composable("home"){
+            composable(routeHome){
+                viewModel.previousDestination = navController.previousBackStackEntry?.destination?.route
+                Log.d("SAM", "App: ${viewModel.previousDestination}")
                 viewModel.screen_infofav=false
                 viewModel.screen_infosearch=false
                 if(viewModel.screen_infohome) {
-                    Recipe(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                    RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
                 }else {
                     HomeScreen(navController, viewModel, bddViewModel)
                 }
             }
-            composable("search"){
+            composable(routeSearch){
+                viewModel.previousDestination = navController.previousBackStackEntry?.destination?.route
                 viewModel.screen_infohome=false
                 viewModel.screen_infofav=false
                 if(viewModel.screen_infosearch) {
-                    Recipe(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                    RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
                 } else {
                     Search(navController, viewModel = viewModel, rvm = bddViewModel)
                 }
             }
-            composable("favorites"){
+            composable(routeFavorites){
+                viewModel.previousDestination = navController.previousBackStackEntry?.destination?.route
                 viewModel.screen_infohome=false
                 viewModel.screen_infosearch=false
                 if(bddViewModel.screencree_profil) {
@@ -116,12 +132,16 @@ fun App(
                     ShowRegisterScreen(rvm = bddViewModel)
                 }else if(bddViewModel.screenfavoris) {
                     if(viewModel.screen_infofav){
-                        Recipe(navController = navController, viewModel = viewModel, rvm = bddViewModel)
+                        RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
                     }
                     else {
                         ShowEcranFavoris(rvm = bddViewModel, viewModel)
                     }
                 }
+            }
+            composable("recipe/{idDrink}", arguments = listOf(navArgument("idDrink") { type = NavType.StringType })) {
+                viewModel.selectedCocktailId = it.arguments?.getString("idDrink")
+                RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
             }
         }
     }
@@ -157,16 +177,9 @@ fun HomePreview(){
 
 @Composable
 fun BottomBar(contextForToast: Context, navController: NavHostController,viewModel: CocktailsViewModel) {
-    // Need context to display toast
-    // Keep in mind the selected item
-    var selectedItem by rememberSaveable { mutableStateOf(-1) }
+    // Default item selected
+    viewModel.selectedNavItem = 0
 
-    if(viewModel.isSearchActive) {
-        selectedItem=1
-    }
-    if(viewModel.verifconnexion) {
-        selectedItem=2
-    }
     viewModel.verifconnexion=false
     viewModel.isSearchActive=false
 
@@ -177,10 +190,9 @@ fun BottomBar(contextForToast: Context, navController: NavHostController,viewMod
         NavigationItem.Favorites
     )
 
-
     NavigationBar (
         containerColor = Color.White,
-        contentColor = Color.Red
+        modifier = Modifier.clip(RoundedCornerShape(18.dp, 18.dp, 0.dp, 0.dp)),
     ){
         navigationItems.forEachIndexed { index, item ->
             val icon = painterResource(id = item.iconRes)
@@ -189,15 +201,14 @@ fun BottomBar(contextForToast: Context, navController: NavHostController,viewMod
                     Icon(
                         painter = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = Color.Gray
+                        modifier = Modifier.size(20.dp).background(Color.Transparent),
                     ) },
                 label = {
                     Text(
-                        item.label,
-                        style = MaterialTheme.typography.bodyLarge
+                        text = item.label,
+                        style = MaterialTheme.typography.bodyLarge,
                         ) },
-                selected = selectedItem == index,
+                selected = viewModel.selectedNavItem == index,
                 onClick = {
                     when (item) {
                         is NavigationItem.Home -> navController.navigate("home")
@@ -207,9 +218,30 @@ fun BottomBar(contextForToast: Context, navController: NavHostController,viewMod
                             // les autres cas sont pour la topbar ou le menu glissant
                         }
                     }
-                    selectedItem = index
-                }
+                    viewModel.selectedNavItem = index
+                },
+                colors = androidx.compose.material3.NavigationBarItemDefaults
+                    .colors(
+                        selectedIconColor = accentColor,
+                        selectedTextColor = accentColor,
+                        indicatorColor = Color.White,
+                        unselectedIconColor = Color.Gray,
+                        unselectedTextColor = Color.Gray
+                    ),
             )
         }
+    }
+}
+
+/**
+ * Call this method to go to the previous destination
+ * Use previous destination and update the selected icon into the navbar
+ */
+fun previousDestination(navController : NavHostController, viewModel : CocktailsViewModel){
+    navController.navigate(viewModel.previousDestination!!)
+    when(viewModel.previousDestination!!){
+        routeSearch ->  viewModel.selectedNavItem = 1
+        routeFavorites -> viewModel.selectedNavItem = 2
+        else -> viewModel.selectedNavItem = 0
     }
 }

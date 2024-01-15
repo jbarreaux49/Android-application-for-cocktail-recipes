@@ -1,36 +1,14 @@
 package com.example.appapi
 
 import android.util.Log
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import kotlinx.coroutines.delay
-
 
 
 class CocktailsViewModel : ViewModel() {
@@ -53,10 +31,9 @@ class CocktailsViewModel : ViewModel() {
 
     var isSearchActive by mutableStateOf(false)
 
-
     var text: MutableState<String> = mutableStateOf("")
 
-
+    var previousDestination by mutableStateOf<String?>(null)
 
     /**
      * Representation of cards in search and favorites screens
@@ -79,6 +56,9 @@ class CocktailsViewModel : ViewModel() {
     var screen_infohome by mutableStateOf(false)
     var screen_infofav by mutableStateOf(false)
 
+    var selectedCocktailId by mutableStateOf<String?>(null)
+
+    var selectedNavItem by mutableStateOf(-1)
 
     var verifconnexion by mutableStateOf(false)
 

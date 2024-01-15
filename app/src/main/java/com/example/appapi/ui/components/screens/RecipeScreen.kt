@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -51,7 +50,7 @@ import kotlinx.coroutines.launch
 
 // Change between recipe, reload all components due to mvvm
 @Composable
-fun Recipe(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
+fun RecipeScreen(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
     val coroutineScope = rememberCoroutineScope()
     var cocktail : Cocktail? = null
     if(viewModel.screen_infohome) {
@@ -103,8 +102,8 @@ fun Recipe(navController: NavHostController, viewModel: CocktailsViewModel, rvm:
 
                 if(!viewModel.screen_infofav) {
                     Button(onClick = {
-                        if(rvm.allowaddfav()) {
-                            var fav = Fav(rvm.idUser,name=name, id_cocktail = id_cocktail, adresseimage = imageUrl, date = date, categorie = category, difficulte = difficulty)
+                        if(rvm.isConnected()) {
+                            var fav = Fav(rvm.idUser, name=name, id_cocktail = id_cocktail, adresseimage = imageUrl, date = date, categorie = category, difficulte = difficulty)
                             coroutineScope.launch {
                                 rvm.addFav(fav)
                             }
@@ -131,7 +130,7 @@ fun Recipe(navController: NavHostController, viewModel: CocktailsViewModel, rvm:
                         )
                         .background(Color.White, RoundedCornerShape(18.dp)),
                 ) {
-                    RecipePicture(imageUrl)
+                    RecipePicture(navController, viewModel, rvm)
                 }
                 Spacer(modifier = Modifier.size(spaceBetween))
                 Box(
@@ -224,11 +223,27 @@ fun RecipePreview(){
     )
     val fakeViewModel = CocktailsViewModel()
     //fakeViewModel.selectedCocktail.value.drinks.firstOrNull()= testCocktail
-    Recipe(navController = rememberNavController(),viewModel = fakeViewModel, rvm=fakeBddViewModel)
+    RecipeScreen(navController = rememberNavController(), viewModel = fakeViewModel, rvm =fakeBddViewModel)
 }
 
 @Composable
-fun RecipePicture(imageUrl : String){
+fun RecipePicture(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel){
+    //Todo
+    var cocktail : Cocktail? = null
+    if(viewModel.screen_infohome) {
+        cocktail= viewModel._selectedCocktailhome.value.drinks.firstOrNull()
+    }
+    else if(viewModel.screen_infofav) {
+        cocktail= viewModel._selectedCocktailfav.value.drinks.firstOrNull()
+    }
+    else if (viewModel.screen_infosearch) {
+        cocktail= viewModel._selectedCocktailsearch.value.drinks.firstOrNull()
+    }
+    var id_cocktail="0"
+    if(cocktail!=null) {
+        id_cocktail = cocktail.idDrink
+    }
+    val imageUrl = "${cocktail?.strDrinkThumb}/preview"
     //The image
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current)
@@ -239,20 +254,21 @@ fun RecipePicture(imageUrl : String){
         contentDescription = stringResource(R.string.app_name),
         contentScale = ContentScale.Crop,
         modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White, RoundedCornerShape(18.dp))
             .border(
                 BorderStroke(1.dp, Color(231, 231, 231)),
                 shape = RoundedCornerShape(18.dp)
             )
             .shadow(5.dp, RoundedCornerShape(18.dp))
-            .background(Color.White, RoundedCornerShape(18.dp))
-            .fillMaxSize()
     )
+    //backAndFavButtons()
 }
 
 @Preview(showBackground = true, widthDp = 184, heightDp = 232)
 @Composable
 fun PreviewRecipePicture(){
-    RecipePicture(imageUrl = "url")
+    //RecipePicture(imageUrl = "url")
 }
 
 @Composable
