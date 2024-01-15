@@ -114,7 +114,7 @@ fun App(
                 if(viewModel.screen_infosearch) {
                     RecipeScreen(navController = navController, viewModel = viewModel, rvm = bddViewModel)
                 } else {
-                    Search(navController, viewModel = viewModel, rvm = bddViewModel)
+                    Search(navController, viewModel = viewModel, bddViewModel = bddViewModel)
                 }
             }
             composable(routeFavorites){

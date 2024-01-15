@@ -54,11 +54,9 @@ import com.example.appapi.ui.components.stars
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun Search(navController: NavHostController, viewModel: CocktailsViewModel,rvm: BddViewModel){
+fun Search(navController: NavHostController, viewModel: CocktailsViewModel,bddViewModel: BddViewModel){
     val space = 10.dp
-    Content{
-        accountName(rvm)
-        searchBar(navController,viewModel)
+    Content(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel){
         Spacer(modifier = Modifier.size(space))
         feed(navController = navController, viewModel = viewModel, isGrid = viewModel.isGrid)
     }

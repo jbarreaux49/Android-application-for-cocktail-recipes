@@ -2,6 +2,7 @@ package com.example.appapi.ui.components
 
 import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +47,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -149,7 +152,6 @@ fun searchBar(navController: NavHostController,cocktailsViewModel: CocktailsView
             }
         }
     }
-    notif(cocktailsViewModel.text.value)
 }
 
 @Preview(showBackground = true)
@@ -218,7 +220,7 @@ fun accountName(rvm: BddViewModel){//If not connected, show application name
                     tint = accentColor,
                     modifier = Modifier
                         .aspectRatio(0.5f)
-                        .offset(y=5.dp)
+                        .offset(y = 5.dp)
                 )
             } else {
                 Text(
@@ -250,13 +252,15 @@ fun AccountNameNotConnectedPreview(){
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun Content(content: @Composable (Modifier) -> Unit) {
+fun Content(navController:NavHostController, viewModel : CocktailsViewModel, bddViewModel: BddViewModel, content: @Composable (Modifier) -> Unit) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val loc= LocalFocusManager.current
 
     Box(
-        modifier = Modifier.fillMaxSize()
-            .statusBarsPadding().navigationBarsPadding(),
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding(),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
@@ -270,9 +274,27 @@ fun Content(content: @Composable (Modifier) -> Unit) {
                     }
                 }
         ) {
+            Spacer(modifier = Modifier.size(95.dp))
             content(Modifier)
+            Spacer(modifier = Modifier.size(90.dp))
+        }
+        Column (
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Column (
+                modifier= Modifier
+                    .fillMaxWidth(0.95f)
+            ){
+                accountName(bddViewModel)
+                searchBar(navController, viewModel)
+            }
+            Spacer(modifier = Modifier.size(10.dp))
         }
     }
+
 }
 
 /**

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,38 +52,21 @@ import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
+import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.accountName
 import com.example.appapi.ui.components.searchBar
 import com.example.appapi.ui.components.stars
+import kotlin.math.log
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HomeScreen(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
     val space = 10.dp
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val loc= LocalFocusManager.current
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        keyboardController?.hide()
-                        loc.clearFocus()
-                    }
-                }
-        ) {
-            accountName(rvm)
-            searchBar(navController,viewModel)
-            Spacer(modifier = Modifier.size(space))
-            categories(viewModel)
-            Spacer(modifier = Modifier.size(space))
-            highlightedCocktail(navController = navController, viewModel = viewModel)
-        }
+    Content(navController = navController, viewModel = viewModel, bddViewModel = rvm) {
+        Spacer(modifier = Modifier.size(space))
+        categories(viewModel)
+        Spacer(modifier = Modifier.size(space))
+        highlightedCocktail(navController = navController, viewModel = viewModel)
     }
 }
 
@@ -219,7 +203,8 @@ fun highlightedCocktail(navController: NavHostController, viewModel: CocktailsVi
         val firstCocktail = cocktail.value.drinks.firstOrNull()
         if (firstCocktail != null) {
             val firstCocktail_string = firstCocktail?.strDrinkThumb
-            val firstCokctail_preview= "$firstCocktail_string/preview" ?: ""
+            val firstCokctail_preview= "$firstCocktail_string/preview"
+            Log.d("SAM", "highlightedCocktail: $firstCokctail_preview")
             val firstCocktail_difficulty = firstCocktail.computeDifficulty()
             Log.d("SAM", "highlightedCocktail: ${firstCocktail_difficulty}")
             Box(modifier = Modifier.
@@ -228,14 +213,13 @@ fun highlightedCocktail(navController: NavHostController, viewModel: CocktailsVi
                     navController.navigate("recipe/$idDrink")
                 }
             ){
-                bigCard(imageUrl = firstCokctail_preview, textName = firstCocktail.strDrink, textCategory = "${firstCocktail.strCategory}", difficulty = firstCocktail_difficulty, date = "${firstCocktail.dateModified}",viewModel, id = firstCocktail.idDrink)
+                bigCard(imageUrl = firstCokctail_preview, textName = firstCocktail.strDrink, textCategory = "${firstCocktail.strCategory}", difficulty = firstCocktail_difficulty, date = "${firstCocktail.dateModified}")
             }
         }
     }
 }
 
-/*
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 369)
 @Composable
 fun bigCardPreview(){
     var imageUrl = "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg/preview"
@@ -245,52 +229,52 @@ fun bigCardPreview(){
     var date = "15-10-2022"
     bigCard(imageUrl = imageUrl, textName = textName, textCategory = textCategory, difficulty = difficulty, date = date)
 }
-*/
 
 
 @Composable
 fun bigCard(
-    imageUrl: String?, textName: String, textCategory: String, difficulty: Int, date: String,
-    viewModel: CocktailsViewModel,
-    id: String
+    imageUrl: String,
+    textName: String,
+    textCategory: String,
+    difficulty: Int,
+    date: String
 ) {
-    val configuration = LocalConfiguration.current
-    val screenWidth: Dp = configuration.screenWidthDp.dp
     val fontSize = 20.sp
+    val dateDay = date.split(" ")[0]
+
 
     Column(
         modifier = Modifier
+            .fillMaxWidth()
             .border(
                 BorderStroke(1.dp, Color(231, 231, 231)),
                 shape = RoundedCornerShape(18.dp)
             )
-            .fillMaxWidth()
-            .fillMaxHeight(0.9f)
             .shadow(5.dp, RoundedCornerShape(18.dp))
             .background(Color.White, RoundedCornerShape(18.dp))
     ) {
         //The image
-        Box(
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(imageUrl)
+                .crossfade(true)
+                .build(),
+            placeholder = painterResource(R.drawable.search),
+            contentDescription = stringResource(R.string.app_name),
+            contentScale = ContentScale.Crop,
             modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1.03f)
                 .border(
                     BorderStroke(1.dp, Color(231, 231, 231)),
                     shape = RoundedCornerShape(18.dp)
                 )
-                .fillMaxWidth()
-                .weight(1f) // Utiliser weight au lieu de height
-        ) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(imageUrl)
-                    .crossfade(true)
-                    .build(),
-                placeholder = painterResource(R.drawable.search),
-                contentDescription = stringResource(R.string.app_name),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-            )
-        }
+                .shadow(5.dp, RoundedCornerShape(18.dp))
+                .background(Color.White, RoundedCornerShape(18.dp)),
+            onError = { error ->
+                Log.e("SAM", "Erreur de chargement d'image : $error")
+            }
+        )
 
         Column(
             modifier = Modifier
@@ -317,7 +301,7 @@ fun bigCard(
             ) {
                 stars(29.dp, difficulty, accentColor)
                 Text(
-                    text = date,
+                    text = dateDay,
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.Gray,
                     fontSize = fontSize.times(0.8),
