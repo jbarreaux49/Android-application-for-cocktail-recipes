@@ -35,6 +35,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.appapi.data.repository.FakeRepository
+import com.example.appapi.ui.components.screens.FavoritesScreen
 import com.example.appapi.ui.components.screens.HomeScreen
 import com.example.appapi.ui.components.screens.Recipe
 import com.example.appapi.ui.components.screens.RecipeScreen
@@ -131,7 +132,7 @@ fun App(
                         RecipeScreen(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel)
                     }
                     else {
-                        ShowEcranFavoris(rvm = bddViewModel, viewModel)
+                        FavoritesScreen(navController,viewModel,bddViewModel)
                     }
                 }
             }

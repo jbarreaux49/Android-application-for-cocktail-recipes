@@ -253,12 +253,30 @@ fun AccountNameNotConnectedPreview(){
 
 /**
  * Contain the content and the header (absolute position)
+ * WARNING UTILISATION WITH LAZYCOLUMN !
+ * @param containLazyColumn true to disable verticalScroll method to scroll on page false by default.
+ * Due to Compose limitation : Can't use this technique to scroll if the content contain a LazyColumn (Infinite problem).
+ * Note : With compose you already can scroll on Lazycolumn by default
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun Content(navController:NavHostController, viewModel : CocktailsViewModel, bddViewModel: BddViewModel, content: @Composable (Modifier) -> Unit) {
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val loc= LocalFocusManager.current
+fun Content(navController:NavHostController, viewModel : CocktailsViewModel, bddViewModel: BddViewModel, containLazyColumn: Boolean = false, content: @Composable (Modifier) -> Unit) {
+    val scrollModifier = if (!containLazyColumn) {
+        val keyboardController = LocalSoftwareKeyboardController.current
+        val loc= LocalFocusManager.current
+        Modifier
+            .verticalScroll(rememberScrollState())
+            .then(
+                Modifier.pointerInput(Unit) {
+                    detectTapGestures { offset ->
+                        keyboardController?.hide()
+                        loc.clearFocus()
+                    }
+                }
+            )
+    } else {
+        Modifier
+    }
 
     Box(
         modifier = Modifier
@@ -268,15 +286,8 @@ fun Content(navController:NavHostController, viewModel : CocktailsViewModel, bdd
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
-            modifier = Modifier
+            modifier = scrollModifier
                 .fillMaxWidth(0.95f)
-                .verticalScroll(rememberScrollState())
-                .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        keyboardController?.hide()
-                        loc.clearFocus()
-                    }
-                }
         ) {
             Spacer(modifier = Modifier.size(95.dp))
             content(Modifier)

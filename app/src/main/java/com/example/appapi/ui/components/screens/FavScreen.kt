@@ -30,11 +30,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun FavoritesScreen(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel){
     val space = 10.dp
-
-    Content(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel) {
+    Content(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel, containLazyColumn = true) {
         Spacer(modifier = Modifier.size(space))
+        ShowEcranFavoris(rvm = bddViewModel, cocktailrvm = viewModel)
     }
 }
+
 
 @SuppressLint("CoroutineCreationDuringComposition")
 @Composable
@@ -42,88 +43,73 @@ fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
     val space = 10.dp
     val bottomBarHeight = 70.dp
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .verticalScroll(rememberScrollState())
-        ) {
-            if (rvm != null) {
-                accountName(rvm)
-            }
-            //ShowButton3(rvm = rvm)
-            ShowButton4(rvm = rvm)
-            Spacer(modifier = Modifier.size(space))
-            Spacer(modifier = Modifier.size(space))
-            Log.d("JB", "Taille ListeFav ${rvm.ListeFav.size}")
-                rvm.ListeFav.forEachIndexed { index, cocktail ->
-                    Log.d("JB","index : ${index}")
-                    var size = 1f
-                    if (index % 2 == 0) {
-                        if (index + 1 < rvm.ListeFav.size) {
-                            size = 1f
-                        } else {
-                            size = 0.5f
+    if (rvm != null) {
+        accountName(rvm)
+    }
+    //ShowButton3(rvm = rvm)
+    ShowButton4(rvm = rvm)
+    Spacer(modifier = Modifier.size(space))
+    Spacer(modifier = Modifier.size(space))
+    Log.d("JB", "Taille ListeFav ${rvm.ListeFav.size}")
+        rvm.ListeFav.forEachIndexed { index, cocktail ->
+            Log.d("JB","index : ${index}")
+            var size = 1f
+            if (index % 2 == 0) {
+                if (index + 1 < rvm.ListeFav.size) {
+                    size = 1f
+                } else {
+                    size = 0.5f
+                }
+                Column(modifier = Modifier.fillMaxWidth(size)) {
+                    Row(horizontalArrangement = Arrangement.SpaceEvenly) {
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable {
+                                    cocktailrvm.screen_infofav = true
+                                    cocktailrvm.updateSelectedCocktailById("${rvm.ListeFav[index].id_cocktail}")
+                                }
+                            //.background(Color.Yellow)
+                        ) {
+                                smallCard(
+                                        imageUrl = rvm.ListeFav[index].adresseimage,
+                                        textName = rvm.ListeFav[index].name,
+                                        glass = rvm.ListeFav[index].categorie,
+                                        difficulty = rvm.ListeFav[index].difficulte,
+                                        date = rvm.ListeFav[index].date
+                                    )
+
+
                         }
-                        Column(modifier = Modifier.fillMaxWidth(size)) {
-                            Row(horizontalArrangement = Arrangement.SpaceEvenly) {
-
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clickable {
-                                            cocktailrvm.screen_infofav=true
-                                            cocktailrvm.updateSelectedCocktailById("${rvm.ListeFav[index].id_cocktail}")
-                                        }
-                                    //.background(Color.Yellow)
-                                ) {
-                                        smallCard(
-                                                imageUrl = rvm.ListeFav[index].adresseimage,
-                                                textName = rvm.ListeFav[index].name,
-                                                glass = rvm.ListeFav[index].categorie,
-                                                difficulty = rvm.ListeFav[index].difficulte,
-                                                date = rvm.ListeFav[index].date
-                                            )
-
-
-                                }
-                                Spacer(modifier = Modifier.fillMaxSize(0.03f))
-                                if (index + 1 < rvm.ListeFav.size) {
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clickable {
-                                                cocktailrvm.screen_infofav=true
-                                                cocktailrvm.updateSelectedCocktailById("${rvm.ListeFav[index+1].id_cocktail}")
-                                            }
-                                    ) {
-                                            smallCard(
-                                                imageUrl = rvm.ListeFav[index+1].adresseimage,
-                                                textName = rvm.ListeFav[index+1].name,
-                                                glass = rvm.ListeFav[index+1].categorie,
-                                                difficulty = rvm.ListeFav[index+1].difficulte,
-                                                date = rvm.ListeFav[index+1].date
-                                            )
-
-
+                        Spacer(modifier = Modifier.fillMaxSize(0.03f))
+                        if (index + 1 < rvm.ListeFav.size) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable {
+                                        cocktailrvm.screen_infofav = true
+                                        cocktailrvm.updateSelectedCocktailById("${rvm.ListeFav[index + 1].id_cocktail}")
                                     }
-                                }
+                            ) {
+                                    smallCard(
+                                        imageUrl = rvm.ListeFav[index+1].adresseimage,
+                                        textName = rvm.ListeFav[index+1].name,
+                                        glass = rvm.ListeFav[index+1].categorie,
+                                        difficulty = rvm.ListeFav[index+1].difficulte,
+                                        date = rvm.ListeFav[index+1].date
+                                    )
+
+
                             }
                         }
-                        Spacer(modifier = Modifier.size(15.dp))
                     }
                 }
-            Spacer(modifier = Modifier.size(bottomBarHeight))
+                Spacer(modifier = Modifier.size(15.dp))
             }
         }
+    Spacer(modifier = Modifier.size(bottomBarHeight))
     }
-
-
-
-
 
 
 
