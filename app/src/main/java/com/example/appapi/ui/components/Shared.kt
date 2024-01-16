@@ -1,6 +1,6 @@
 package com.example.appapi.ui.components
 
-import androidx.activity.viewModels
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -47,20 +46,27 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.example.appapi.CocktailsApplication
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.previousDestination
+import com.example.appapi.routeSearch
+
+//Globally needed variables
+val prefixCategory = "Category:"
+val prefixAlcoholic = "Alcoholic:"
+val pictureColorMatrix = floatArrayOf(
+    1.2f, 0.0f, 0.0f, 0.0f, 10f,
+    0.0f, 1.2f, 0.0f, 0.0f, 10f,
+    0.0f, 0.0f, 1.2f, 0.0f, 10f,
+    0.0f, 0.0f, 0.0f, 1.0f, 0.0f
+)
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -85,15 +91,15 @@ fun searchBar(navController: NavHostController,cocktailsViewModel: CocktailsView
     ) {
         BasicTextField(
             maxLines = 1,
-            value = cocktailsViewModel.text.value,
+            value = cocktailsViewModel.searchBarInput.value,
             onValueChange = {
                 if (it.length <= 25) {
-                    cocktailsViewModel.text.value=it
+                    cocktailsViewModel.searchBarInput.value=it
                 }
             },
             textStyle = TextStyle(color = Color.Black),
             decorationBox = { innerTextField ->
-                if (cocktailsViewModel.text.value.isEmpty()) {
+                if (cocktailsViewModel.searchBarInput.value.isEmpty()) {
                     Row(modifier = Modifier.padding(15.dp)) {
                         Icon(
                             painter = painterResource(id = R.drawable.search),
@@ -129,11 +135,8 @@ fun searchBar(navController: NavHostController,cocktailsViewModel: CocktailsView
             onClick = {
                 keyboardController?.hide()
                 loc.clearFocus()
-                cocktailsViewModel.splitStringByColon(cocktailsViewModel.text.value)
-                if (navController.currentDestination?.route != "search") {
-                    navController.navigate("search")
-                    cocktailsViewModel.isSearchActive = true
-                }
+                Log.d("SAM", "searchBar: ${cocktailsViewModel.searchBarInput.value.removePrefix("Filter:")}")
+                startSearch(navController, viewModel = cocktailsViewModel)
             },
             shape = RoundedCornerShape(5.dp),
             colors = ButtonDefaults.buttonColors(containerColor = accentColor),
@@ -152,6 +155,25 @@ fun searchBar(navController: NavHostController,cocktailsViewModel: CocktailsView
                 )
             }
         }
+    }
+}
+
+fun startSearch(navController : NavHostController, viewModel: CocktailsViewModel){
+    var input = viewModel.searchBarInput.value
+    if (input.startsWith(prefixCategory)) {
+        input = viewModel.searchBarInput.value.removePrefix(prefixCategory)
+        viewModel.genericfunction(input, "filterByCategory")
+    }
+    else if (input.startsWith(prefixAlcoholic)) {
+        input = viewModel.searchBarInput.value.removePrefix(prefixAlcoholic)
+        viewModel.genericfunction(input, "filterByalcoholic")
+    }
+    else{
+        viewModel.genericfunction(input, "getCocktailsbyName")
+    }
+    if (navController.currentDestination?.route != "search") {
+        navController.navigate(routeSearch)
+        viewModel.selectedNavItem = 1//1 is SearchTab Icon in NavBar
     }
 }
 

@@ -20,14 +20,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +56,7 @@ import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.routeFavorites
 import com.example.appapi.routeRecipe
 import com.example.appapi.ui.components.Content
+import com.example.appapi.ui.components.pictureColorMatrix
 import com.example.appapi.ui.components.stars
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -117,6 +123,7 @@ fun smallCard(imageUrl : String?, textName : String, glass : String, difficulty 
                 .aspectRatio(0.88f)
                 .shadow(5.dp, RoundedCornerShape(18.dp))
                 .background(Color.White, RoundedCornerShape(18.dp)),
+            colorFilter =  ColorFilter.colorMatrix(ColorMatrix(pictureColorMatrix))
         )
 
         Column(
@@ -195,7 +202,8 @@ fun largeCard(imageUrl : String?, textName : String, textCategory : String, text
                     placeholder = painterResource(R.drawable.search),
                     contentDescription = stringResource(R.string.app_name),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    colorFilter =  ColorFilter.colorMatrix(ColorMatrix(pictureColorMatrix))
                 )
             }
 
@@ -288,129 +296,154 @@ fun feed(navController : NavHostController, viewModel: CocktailsViewModel, bddVi
     else{
         cocktailsToDisplay = viewModel.cocktails.value.drinks
     }
-
-    LazyColumn {
-        itemsIndexed(cocktailsToDisplay) { index, cocktail ->
-            if (isGrid.value) {
-                var size = 1f
-                if (index % 2 == 0) {
-                    if (index + 1 < cocktailsToDisplay.size) {
-                        size = 1f
-                    } else {
-                        size = 0.5f
-                    }
-                    var filter = ""
-                    if (viewModel.text.value == "Filter:Alcoholic") {
-                        filter = "Alcoholic"
-                    } else if (viewModel.text.value == "Filter:Soft") {
-                        filter = "Soft"
-                    } else if (viewModel.text.value == "Filter:Cocktail") {
-                        filter = "Cocktail"
-                    } else if (viewModel.text.value == "Filter:Ordinary_Drink") {
-                        filter = "Ordinary_Drink"
-                    } else filter = ""
-                    Column(modifier = Modifier.fillMaxWidth(size)) {
-                        Row() {
-                            val cocktailLeft = cocktailsToDisplay[index]
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable {
-                                        viewModel.selectedCocktail = cocktailLeft
-                                        navController.navigate("${routeRecipe}/-1")//Write "/-1"  due to not usefully to get id through API cause we already had Cocktail under our mouse
-                                        /*val idDrink = cocktailLeft.idDrink//TODO Attention si on fait ça et que c'est pas des cocktail ça va pas fonctionner dans le reciepe, faut gerer les Faux cocktails
-                                    navController.navigate("recipe/$idDrink")*///TODO Repasser en mode viewmodel pour connaitre l'ensembles des infos de celui selectionné direct. Mais pour les ID stoqué (Fav) ou Obtenue (Categories) On va les call API 2 par secondes et les charger au fur et à mesure
-                                    }
-                            ) {
-                                if (filter == "") {
-                                    smallCard(
-                                        "${cocktailLeft.strDrinkThumb}/preview",
-                                        textName = cocktailLeft.strDrink,
-                                        glass = "${cocktailLeft.strCategory}",
-                                        difficulty = cocktailLeft.computeDifficulty(),
-                                        date = "${cocktailLeft.dateModified}"
-                                    )
-                                } else {
-                                    smallCard(
-                                        "${cocktailLeft.strDrinkThumb}/preview",
-                                        textName = cocktailLeft.strDrink,
-                                        glass = filter,
-                                        difficulty = null,
-                                        date = null
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(10.dp))
-                            if (index + 1 < cocktailsToDisplay.size) {
-                                val cocktailRight = cocktailsToDisplay[index + 1]
+    
+    if (cocktailsToDisplay.isNotEmpty()) {
+        LazyColumn {
+            itemsIndexed(cocktailsToDisplay) { index, cocktail ->
+                if (isGrid.value) {
+                    var size = 1f
+                    if (index % 2 == 0) {
+                        if (index + 1 < cocktailsToDisplay.size) {
+                            size = 1f
+                        } else {
+                            size = 0.5f
+                        }
+                        var filter = ""
+                        if (viewModel.searchBarInput.value == "Filter:Alcoholic") {
+                            filter = "Alcoholic"
+                        } else if (viewModel.searchBarInput.value == "Filter:Soft") {
+                            filter = "Soft"
+                        } else if (viewModel.searchBarInput.value == "Filter:Cocktail") {
+                            filter = "Cocktail"
+                        } else if (viewModel.searchBarInput.value == "Filter:Ordinary_Drink") {
+                            filter = "Ordinary_Drink"
+                        } else filter = ""
+                        Column(modifier = Modifier.fillMaxWidth(size)) {
+                            Row() {
+                                val cocktailLeft = cocktailsToDisplay[index]
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clickable {
-                                            viewModel.selectedCocktail = cocktailRight
-                                            navController.navigate("${routeRecipe}/-1")
-                                            /*val idDrink = cocktailRight.idDrink
-                                        navController.navigate("recipe/$idDrink")*/
+                                            viewModel.selectedCocktail = cocktailLeft
+                                            navController.navigate("${routeRecipe}/-1")//Write "/-1"  due to not usefully to get id through API cause we already had Cocktail under our mouse
+                                            /*val idDrink = cocktailLeft.idDrink//TODO Attention si on fait ça et que c'est pas des cocktail ça va pas fonctionner dans le reciepe, faut gerer les Faux cocktails
+                                        navController.navigate("recipe/$idDrink")*///TODO Repasser en mode viewmodel pour connaitre l'ensembles des infos de celui selectionné direct. Mais pour les ID stoqué (Fav) ou Obtenue (Categories) On va les call API 2 par secondes et les charger au fur et à mesure
                                         }
                                 ) {
                                     if (filter == "") {
                                         smallCard(
-                                            "${cocktailRight.strDrinkThumb}/preview",
-                                            textName = cocktailRight.strDrink,
-                                            glass = "${cocktailRight.strCategory}",
-                                            difficulty = cocktailRight.computeDifficulty(),
-                                            date = "${cocktailRight.dateModified}"
+                                            "${cocktailLeft.strDrinkThumb}/preview",
+                                            textName = cocktailLeft.strDrink,
+                                            glass = "${cocktailLeft.strCategory}",
+                                            difficulty = cocktailLeft.computeDifficulty(),
+                                            date = "${cocktailLeft.dateModified}"
                                         )
                                     } else {
                                         smallCard(
-                                            "${cocktailRight.strDrinkThumb}/preview",
-                                            textName = cocktailRight.strDrink,
+                                            "${cocktailLeft.strDrinkThumb}/preview",
+                                            textName = cocktailLeft.strDrink,
                                             glass = filter,
                                             difficulty = null,
                                             date = null
                                         )
                                     }
                                 }
+    
+                                Spacer(modifier = Modifier.width(10.dp))
+                                if (index + 1 < cocktailsToDisplay.size) {
+                                    val cocktailRight = cocktailsToDisplay[index + 1]
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clickable {
+                                                viewModel.selectedCocktail = cocktailRight
+                                                navController.navigate("${routeRecipe}/-1")
+                                                /*val idDrink = cocktailRight.idDrink
+                                            navController.navigate("recipe/$idDrink")*/
+                                            }
+                                    ) {
+                                        if (filter == "") {
+                                            smallCard(
+                                                "${cocktailRight.strDrinkThumb}/preview",
+                                                textName = cocktailRight.strDrink,
+                                                glass = "${cocktailRight.strCategory}",
+                                                difficulty = cocktailRight.computeDifficulty(),
+                                                date = "${cocktailRight.dateModified}"
+                                            )
+                                        } else {
+                                            smallCard(
+                                                "${cocktailRight.strDrinkThumb}/preview",
+                                                textName = cocktailRight.strDrink,
+                                                glass = filter,
+                                                difficulty = null,
+                                                date = null
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+                } else {
+                    var filter = ""
+                    if (viewModel.searchBarInput.value == "Filter:Alcoholic") {
+                        filter = "Alcoholic"
+                    } else if (viewModel.searchBarInput.value == "Filter:Soft") {
+                        filter = "Soft"
+                    } else if (viewModel.searchBarInput.value == "Filter:Cocktail") {
+                        filter = "Cocktail"
+                    } else if (viewModel.searchBarInput.value == "Filter:Ordinary_Drink") {
+                        filter = "Ordinary_Drink"
+                    } else filter = ""
+                    if (filter == "") {
+                        largeCard(
+                            imageUrl = "${cocktail.strDrinkThumb}/preview",
+                            textName = cocktail.strDrink,
+                            textCategory = "${cocktail.strCategory}",
+                            difficulty = cocktail.computeDifficulty(),
+                            date = "${cocktail.dateModified}",
+                            textIngredients = cocktail.getIngredients()
+                                .joinToString(separator = "\n") { "· $it" }
+                        )
+                    } else {
+                        largeCard(
+                            imageUrl = "${cocktail.strDrinkThumb}/preview",
+                            textName = cocktail.strDrink,
+                            textCategory = filter,
+                            difficulty = null,
+                            date = "",
+                            textIngredients = cocktail.getIngredients()
+                                .joinToString(separator = "\n") { "· $it" }
+                        )
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                 }
-            } else {
-                var filter = ""
-                if (viewModel.text.value == "Filter:Alcoholic") {
-                    filter = "Alcoholic"
-                } else if (viewModel.text.value == "Filter:Soft") {
-                    filter = "Soft"
-                } else if (viewModel.text.value == "Filter:Cocktail") {
-                    filter = "Cocktail"
-                } else if (viewModel.text.value == "Filter:Ordinary_Drink") {
-                    filter = "Ordinary_Drink"
-                } else filter = ""
-                if (filter == "") {
-                    largeCard(
-                        imageUrl = "${cocktail.strDrinkThumb}/preview",
-                        textName = cocktail.strDrink,
-                        textCategory = "${cocktail.strCategory}",
-                        difficulty = cocktail.computeDifficulty(),
-                        date = "${cocktail.dateModified}",
-                        textIngredients = cocktail.getIngredients()
-                            .joinToString(separator = "\n") { "· $it" }
-                    )
-                } else {
-                    largeCard(
-                        imageUrl = "${cocktail.strDrinkThumb}/preview",
-                        textName = cocktail.strDrink,
-                        textCategory = filter,
-                        difficulty = null,
-                        date = "",
-                        textIngredients = cocktail.getIngredients()
-                            .joinToString(separator = "\n") { "· $it" }
-                    )
-                }
-                Spacer(modifier = Modifier.height(10.dp))
             }
+        }
+    } else {
+        Column (
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ){
+            Icon(
+                painter = painterResource(id = R.drawable.cocktailglass),
+                contentDescription = "cocktail glass",
+                tint = Color.Gray,
+                modifier = Modifier
+                    .rotate(180f)
+                    .size(70.dp)
+            )
+            Spacer(modifier = Modifier.size(20.dp))
+            Text(
+                text = "Empty glasses, full confusion!",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.Gray,
+                fontSize = 20.sp,
+            )
+            Spacer(modifier = Modifier.size(90.dp))//Space of Navbar
         }
     }
 }

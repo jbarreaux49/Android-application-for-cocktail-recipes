@@ -30,7 +30,7 @@ class CocktailsViewModel : ViewModel() {
 
     var isSearchActive by mutableStateOf(false)
 
-    var text: MutableState<String> = mutableStateOf("")
+    var searchBarInput: MutableState<String> = mutableStateOf("")
 
     var previousDestination by mutableStateOf<String?>(null)
 
@@ -62,30 +62,12 @@ class CocktailsViewModel : ViewModel() {
     init {
         Log.d("JB", "oui")
         //generiquefunction("margarita", "getCocktailsbyName")
-        generiquefunction("rien","randomCocktail")
+        genericfunction("rien","randomCocktail")
         //val test  = _random_cocktails.value.drinks.firstOrNull()
         //Log.d("SAM", "Valeur : ${_random_cocktails.value.drinks.firstOrNull()}")
-        generiquefunction("A","getCocktailsbyFirstLetter")
+        genericfunction("A","getCocktailsbyFirstLetter")
         //generiquefunction("123","searchIngredientByName")
         //generiquefunction("M","getCocktailsbyFirstLetter")
-    }
-
-    fun splitStringByColon(input: String) {
-        if(input=="Filter:Alcoholic") {
-            generiquefunction("Alcoholic","filterByalcoholic")
-        }
-        else if (input=="Filter:Ordinary_Drink") {
-            generiquefunction("Ordinary_Drink","filterByCategory")
-        }
-        else if (input=="Filter:Soft") {
-            generiquefunction("Non_Alcoholic","filterByalcoholic")
-        }
-        else if(input=="Filter:Cocktail") {
-            generiquefunction("Cocktail","filterByCategory")
-        }
-        else {
-            generiquefunction(input,"getCocktailsbyName")
-        }
     }
 
     fun updateSelectedCocktailById(id: String) {
@@ -99,7 +81,8 @@ class CocktailsViewModel : ViewModel() {
     }
 
 
-    fun generiquefunction(name: String,fonctionName : String) {
+    fun genericfunction(name: String, fonctionName : String) {
+        Log.d("SAM", "genericfunction: ${name}")
         isLoading.value = true // Définissez isLoading sur true pour afficher l'indicateur de chargement
         viewModelScope.launch {
             val apiService = APIService.retrofitCocktailsService

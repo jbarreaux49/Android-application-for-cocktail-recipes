@@ -26,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -47,6 +49,7 @@ import com.example.appapi.data.model.Fav
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.backAndFavButtons
+import com.example.appapi.ui.components.pictureColorMatrix
 import com.example.appapi.ui.components.stars
 import kotlinx.coroutines.launch
 
@@ -248,7 +251,8 @@ fun RecipePicture(navController: NavHostController, viewModel: CocktailsViewMode
                 BorderStroke(1.dp, Color(231, 231, 231)),
                 shape = RoundedCornerShape(18.dp)
             )
-            .shadow(5.dp, RoundedCornerShape(18.dp))
+            .shadow(5.dp, RoundedCornerShape(18.dp)),
+        colorFilter =  ColorFilter.colorMatrix(ColorMatrix(pictureColorMatrix))
     )
     backAndFavButtons(navController,viewModel)
 }

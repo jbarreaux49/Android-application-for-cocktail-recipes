@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,21 +24,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -54,10 +48,11 @@ import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.routeRecipe
 import com.example.appapi.ui.components.Content
-import com.example.appapi.ui.components.accountName
-import com.example.appapi.ui.components.searchBar
+import com.example.appapi.ui.components.pictureColorMatrix
+import com.example.appapi.ui.components.prefixAlcoholic
+import com.example.appapi.ui.components.prefixCategory
 import com.example.appapi.ui.components.stars
-import kotlin.math.log
+import com.example.appapi.ui.components.startSearch
 
 @Composable
 fun HomeScreen(navController: NavHostController, viewModel: CocktailsViewModel, rvm: BddViewModel){
@@ -65,7 +60,7 @@ fun HomeScreen(navController: NavHostController, viewModel: CocktailsViewModel, 
 
     Content(navController = navController, viewModel = viewModel, bddViewModel = rvm) {
         Spacer(modifier = Modifier.size(space))
-        categories(viewModel)
+        categories(navController,viewModel)
         Spacer(modifier = Modifier.size(space))
         highlightedCocktail(navController = navController, viewModel = viewModel)
     }
@@ -82,7 +77,7 @@ fun HomeScreenPreview() {
 }
 
 @Composable
-fun categories(viewModel: CocktailsViewModel){
+fun categories(navController: NavHostController, viewModel: CocktailsViewModel){
     val spaceBetween = 10.dp
     val fontSize = 18.sp
     Column (){
@@ -96,7 +91,8 @@ fun categories(viewModel: CocktailsViewModel){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Alcoholic"))
-                    viewModel.text.value="Filter:Alcoholic"
+                    viewModel.searchBarInput.value="${prefixAlcoholic}Alcoholic"
+                    startSearch(navController = navController, viewModel = viewModel)
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(245,187,65)),
@@ -116,8 +112,9 @@ fun categories(viewModel: CocktailsViewModel){
 
             Button(
                 onClick = {
-                    Log.d("TAG", String.format("categoryButton : %s", "Coffe/Tea"))
-                    viewModel.text.value="Filter:Ordinary_Drink"
+                    Log.d("TAG", String.format("categoryButton : %s", "Coffee /Tea"))
+                    viewModel.searchBarInput.value="${prefixCategory}Coffee / Tea"
+                    startSearch(navController = navController, viewModel = viewModel)
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(102,190,85)),
@@ -126,7 +123,7 @@ fun categories(viewModel: CocktailsViewModel){
                     .fillMaxHeight()
             ) {
                 Text(
-                    text = "Ordinary_Drink",
+                    text = "Coffe/Tea",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = fontSize
@@ -146,7 +143,8 @@ fun categories(viewModel: CocktailsViewModel){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Soft"))
-                    viewModel.text.value="Filter:Soft"
+                    viewModel.searchBarInput.value="${prefixAlcoholic}Non_Alcoholic"
+                    startSearch(navController = navController, viewModel = viewModel)
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(111,197,235)),
@@ -167,7 +165,8 @@ fun categories(viewModel: CocktailsViewModel){
             Button(
                 onClick = {
                     Log.d("TAG", String.format("categoryButton : %s", "Shot"))
-                    viewModel.text.value="Filter:Cocktail"
+                    viewModel.searchBarInput.value="${prefixCategory}Shake"
+                    startSearch(navController = navController, viewModel = viewModel)
                 },
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),
@@ -176,7 +175,7 @@ fun categories(viewModel: CocktailsViewModel){
                     .fillMaxHeight()
             ) {
                 Text(
-                    text = "Cocktail",
+                    text = "To shake",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = fontSize
@@ -262,7 +261,6 @@ fun bigCard(
                 .data(imageUrl)
                 .crossfade(true)
                 .build(),
-            placeholder = painterResource(R.drawable.search),
             contentDescription = stringResource(R.string.app_name),
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -276,7 +274,9 @@ fun bigCard(
                 .background(Color.White, RoundedCornerShape(18.dp)),
             onError = { error ->
                 Log.e("SAM", "Erreur de chargement d'image : $error")
-            }
+            },
+            colorFilter =  ColorFilter.colorMatrix(ColorMatrix(pictureColorMatrix))
+
         )
 
         Column(
