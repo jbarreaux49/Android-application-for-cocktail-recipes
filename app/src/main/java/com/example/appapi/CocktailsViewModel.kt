@@ -8,6 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.appapi.ui.components.prefixAlcoholic
+import com.example.appapi.ui.components.prefixCategory
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
@@ -18,6 +22,9 @@ class CocktailsViewModel : ViewModel() {
     var _selectedCocktail = mutableStateOf(Cocktails(listOf()))
 
     // les données exposées à l'IHM
+    /**
+     * Represent the data get from a request of API
+     */
     var cocktails: State<Cocktails> = _cocktails
     val random: State<Cocktails> = _random_cocktails
     var selectedCocktail : Cocktail? = null
@@ -28,9 +35,21 @@ class CocktailsViewModel : ViewModel() {
     // pour savoir si on doit afficher une attente ou non
     val isLoading: MutableState<Boolean> = mutableStateOf(false)
 
+    /**
+     * This list represent cocktails with all data
+     * Seem to be similar to cocktails but due to API limitation (Not returning all info when filter) we have to compute all infos of cocktails
+     */
+    var cocktailsComputed = mutableStateOf(Cocktails(listOf()))
+
     var isSearchActive by mutableStateOf(false)
 
     var searchBarInput: MutableState<String> = mutableStateOf("")
+
+    /**
+     * Represent a filter type for the search bar. Example category -> prefixCategory or alcoholic -> prefixAlcoholic
+     * If != "" (mean search have a filter) then feed will use cocktailsComputed data otherwise feed will use cocktails data
+     */
+    var searchBarFilterType: MutableState<String> = mutableStateOf("")
 
     var previousDestination by mutableStateOf<String?>(null)
 
@@ -80,8 +99,96 @@ class CocktailsViewModel : ViewModel() {
         isLoading.value = false
     }
 
+    /**
+     * @return List of cocktails with all information using a filter
+     * (Due to API Limitation : When filter, get a list with missing elements then we need to ask for each element)
+     * @param prefixFilter The prefix of the filter (for devs) ex : prefixCategory
+     */
+    fun updateCocktailsUsingCategory(input: String, prefixFilter: String) {
+        searchBarFilterType.value = prefixFilter
+
+        // Reset la list
+        cocktailsComputed = mutableStateOf(Cocktails(listOf()))
+
+        var cocktailsOrigin : Cocktails  //Cocktail obtained with category call but éléments missings into it
+        //Get cocktail's ids of a filter
+        if (prefixFilter == prefixCategory){
+            viewModelScope.launch {
+                val apiService = APIService.retrofitCocktailsService
+                try {
+                    _cocktails.value=apiService.filterByCategory(input)
+                } catch (e: Exception) {
+                    errorMessage = e.message.toString()
+                    Log.d("IMG", "updateCocktailsUsingCategory : $errorMessage")
+                    _cocktails.value= Cocktails(emptyList())
+                }
+            }
+            cocktailsOrigin = this._cocktails.value
+        }
+        else if (prefixFilter == prefixAlcoholic){
+            viewModelScope.launch {
+                val apiService = APIService.retrofitCocktailsService
+                try {
+                    _cocktails.value=apiService.filterByalcoholic(input)
+                } catch (e: Exception) {
+                    errorMessage = e.message.toString()
+                    Log.d("IMG", "updateCocktailsUsingCategory : $errorMessage")
+                    _cocktails.value= Cocktails(emptyList())
+                }
+            }
+            cocktailsOrigin = this._cocktails.value
+        }
+        else{
+            throw Exception("updateCocktailsUsingCategory: prefixFilter incorrect")
+        }
+
+        //Call all elements of a cocktail
+        viewModelScope.launch {
+            async {
+                val deferredCocktails = cocktailsOrigin.drinks.map { cocktail ->
+                    val idDrink = cocktail.idDrink
+                    val apiService = APIService.retrofitCocktailsService
+                    try {
+                        val cocktailFull = apiService.fullCocktailById(idDrink).drinks.firstOrNull()
+                        if (cocktailFull != null) {
+                            cocktailsComputed.value.addCocktail(cocktailFull)
+                            Log.d("SAM", "updateCocktailsUsingCategory: est ${cocktailsComputed.value.drinks.lastOrNull()?.idDrink}")
+                        }
+                    } catch (e: Exception) {
+                        errorMessage = e.message.toString()
+                        Log.d("IMG", "updateCocktailsUsingCategory : Error : $errorMessage, id : $idDrink")
+                        cocktailsComputed.value = Cocktails(emptyList())
+                    }
+                    delay(1000)
+                }
+            }
+
+
+            // TODO _cocktails.value.addCocktail()
+        }
+
+        /*cocktailsOrigin.drinks.forEach { cocktail ->
+            val idDrink = cocktail.idDrink
+            viewModelScope.launch {
+                val apiService = APIService.retrofitCocktailsService
+                try {
+                    _cocktails.value=apiService.fullCocktailById(idDrink)
+                    Log.d("SAM", "updateCocktailsUsingCategory: idDrink $idDrink")
+                } catch (e: Exception) {
+                    errorMessage = e.message.toString()
+                    Log.d("IMG", "updateCocktailsUsingCategory : Error : $errorMessage, id : $idDrink")
+                    _cocktails.value= Cocktails(emptyList())
+                }
+            }
+            delay(1000)
+            //TODO _cocktails.value.addCocktail()
+        }*/
+    }
+
 
     fun genericfunction(name: String, fonctionName : String) {
+        searchBarFilterType.value = ""
+
         Log.d("SAM", "genericfunction: ${name}")
         isLoading.value = true // Définissez isLoading sur true pour afficher l'indicateur de chargement
         viewModelScope.launch {

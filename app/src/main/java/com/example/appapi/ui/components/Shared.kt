@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,9 +43,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.pointerInput
@@ -53,10 +58,15 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.appapi.Cocktail
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.previousDestination
+import com.example.appapi.routeFavorites
+import com.example.appapi.routeRecipe
 import com.example.appapi.routeSearch
+import com.example.appapi.ui.components.screens.largeCard
+import com.example.appapi.ui.components.screens.smallCard
 
 //Globally needed variables
 val prefixCategory = "Category:"
@@ -162,11 +172,11 @@ fun startSearch(navController : NavHostController, viewModel: CocktailsViewModel
     var input = viewModel.searchBarInput.value
     if (input.startsWith(prefixCategory)) {
         input = viewModel.searchBarInput.value.removePrefix(prefixCategory)
-        viewModel.genericfunction(input, "filterByCategory")
+        viewModel.updateCocktailsUsingCategory(input, prefixCategory)
     }
     else if (input.startsWith(prefixAlcoholic)) {
         input = viewModel.searchBarInput.value.removePrefix(prefixAlcoholic)
-        viewModel.genericfunction(input, "filterByalcoholic")
+        viewModel.updateCocktailsUsingCategory(input, prefixCategory)
     }
     else{
         viewModel.genericfunction(input, "getCocktailsbyName")
@@ -183,15 +193,6 @@ fun SearchPreview(){
     val fakeviewmodel = CocktailsViewModel()
     val navController: NavHostController = rememberNavController()
     searchBar(navController,cocktailsViewModel = fakeviewmodel)
-}
-
-
-
-@Composable
-fun notif(search: String){
-    Column(){
-        Text(text = "search : $search")
-    }
 }
 
 @Composable
@@ -376,5 +377,121 @@ fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsView
                 )
             },
         )
+    }
+}
+
+
+@Composable
+fun feed(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel, isGrid: MutableState<Boolean>) {
+    var cocktailsToDisplay: List<Cocktail>
+    if (navController.currentDestination?.route == routeFavorites) {
+        cocktailsToDisplay = viewModel.cocktails.value.drinks // TODO Récup les id des cocktails depuis les favs
+    } else {
+        cocktailsToDisplay = viewModel.cocktails.value.drinks
+    }
+
+    //If search have a category, need to ask for all data
+    if (viewModel.searchBarFilterType.value != ""){
+        cocktailsToDisplay = viewModel.cocktailsComputed.value.drinks//Work with all different filters
+    }
+    else{
+        cocktailsToDisplay = viewModel.cocktails.value.drinks
+    }
+
+    if (cocktailsToDisplay.isNotEmpty()) {
+        LazyColumn {
+            itemsIndexed(cocktailsToDisplay) { index, cocktail ->
+                if (isGrid.value) {
+                    var size = 1f
+                    if (index % 2 == 0) {
+                        if (index + 1 < cocktailsToDisplay.size) {
+                            size = 1f
+                        } else {
+                            size = 0.5f
+                        }
+
+                        Column(modifier = Modifier.fillMaxWidth(size)) {
+                            Row() {
+                                val cocktailLeft = cocktailsToDisplay[index]
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable {
+                                            viewModel.selectedCocktail = cocktailLeft
+                                            navController.navigate("$routeRecipe/-1")
+                                        }
+                                ) {
+                                    smallCard(
+                                        "${cocktailLeft.strDrinkThumb}/preview",
+                                        textName = cocktailLeft.strDrink,
+                                        glass = "${cocktailLeft.strCategory}",
+                                        difficulty = cocktailLeft.computeDifficulty(),
+                                        date = "${cocktailLeft.dateModified}"
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.width(10.dp))
+
+                                if (index + 1 < cocktailsToDisplay.size) {
+                                    val cocktailRight = cocktailsToDisplay[index + 1]
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clickable {
+                                                viewModel.selectedCocktail = cocktailRight
+                                                navController.navigate("$routeRecipe/-1")
+                                            }
+                                    ) {
+                                        smallCard(
+                                            "${cocktailRight.strDrinkThumb}/preview",
+                                            textName = cocktailRight.strDrink,
+                                            glass = "${cocktailRight.strCategory}",
+                                            difficulty = cocktailRight.computeDifficulty(),
+                                            date = "${cocktailRight.dateModified}"
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+                } else {
+                    largeCard(
+                        imageUrl = "${cocktail.strDrinkThumb}/preview",
+                        textName = cocktail.strDrink,
+                        textCategory = "${cocktail.strCategory}",
+                        difficulty = cocktail.computeDifficulty(),
+                        date = "${cocktail.dateModified}",
+                        textIngredients = cocktail.getIngredients()
+                            .joinToString(separator = "\n") { "· $it" }
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+            }
+        }
+    } else {
+        // Display empty state
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.cocktailglass),
+                contentDescription = "cocktail glass",
+                tint = Color.Gray,
+                modifier = Modifier
+                    .rotate(180f)
+                    .size(70.dp)
+            )
+            Spacer(modifier = Modifier.size(20.dp))
+            Text(
+                text = "Empty glasses, full confusion!",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.Gray,
+                fontSize = 20.sp,
+            )
+            Spacer(modifier = Modifier.size(90.dp)) // Space of Navbar
+        }
     }
 }
