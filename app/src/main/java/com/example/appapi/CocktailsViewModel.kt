@@ -159,7 +159,7 @@ class CocktailsViewModel : ViewModel() {
                         Log.d("IMG", "updateCocktailsUsingCategory : Error : $errorMessage, id : $idDrink")
                         cocktailsComputed.value = Cocktails(emptyList())
                     }
-                    delay(1000)
+                    delay(500)
                 }
             }
 
