@@ -81,6 +81,7 @@ import com.example.appapi.routeRecipe
 import com.example.appapi.routeSearch
 import com.example.appapi.ui.components.screens.largeCard
 import com.example.appapi.ui.components.screens.smallCard
+import LoadingIndicator
 import kotlin.random.Random
 
 //Globally needed variables
@@ -232,7 +233,7 @@ fun stars(size : Dp, coloring : Int, color: Color){
 
 //@Preview(showBackground = true)
 @Composable
-fun accountName(rvm: BddViewModel){//If not connected, show application name
+fun accountName(viewModel: CocktailsViewModel, rvm : BddViewModel){//If not connected, show application name
     var textStyle = TextStyle(
     color = accentColor,
     fontFamily = FontFamily(Font(R.font.sfpro)),
@@ -267,6 +268,7 @@ fun accountName(rvm: BddViewModel){//If not connected, show application name
                     style = textStyle
                 )
             }
+            LoadingIndicator(viewModel = viewModel)
         }
     }
 }
@@ -277,7 +279,7 @@ fun AccountNamePreview(){
     val fakeBddViewModel = BddViewModel(FakeRepository())
     fakeBddViewModel.cocktailUser.name = "martine"
     fakeBddViewModel.connecte = true
-    accountName(rvm = fakeBddViewModel)
+    accountName(viewModel = CocktailsViewModel(),rvm = fakeBddViewModel)
 }
 
 @Preview(showBackground = true)
@@ -286,7 +288,7 @@ fun AccountNameNotConnectedPreview(){
     val fakeBddViewModel = BddViewModel(FakeRepository())
     fakeBddViewModel.cocktailUser.name = ""
     fakeBddViewModel.connecte = false
-    accountName(rvm = fakeBddViewModel)
+    accountName(viewModel = CocktailsViewModel(), rvm = fakeBddViewModel)
 }
 
 /**
@@ -351,7 +353,7 @@ fun header(navController:NavHostController, viewModel:CocktailsViewModel, bddVie
             modifier= Modifier
                 .fillMaxWidth(0.95f)
         ){
-            accountName(bddViewModel)
+            accountName(viewModel, bddViewModel)
             searchBar(navController, viewModel)
         }
     }

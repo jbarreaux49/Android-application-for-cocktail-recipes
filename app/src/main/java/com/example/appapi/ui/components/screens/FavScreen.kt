@@ -77,12 +77,12 @@ private fun ShowButton3(
 
 @SuppressLint("CoroutineCreationDuringComposition")
 @Composable
-fun ShowEcranFavoris(rvm: BddViewModel,cocktailrvm: CocktailsViewModel) {
+fun ShowEcranFavoris(rvm: BddViewModel, cocktailrvm: CocktailsViewModel) {
     val space = 10.dp
     val bottomBarHeight = 70.dp
 
     if (rvm != null) {
-        accountName(rvm)
+        accountName(viewModel = cocktailrvm, rvm = rvm)
     }
     //ShowButton3(rvm = rvm)
     ShowButton4(rvm = rvm)

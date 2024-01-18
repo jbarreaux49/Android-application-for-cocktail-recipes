@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.appapi.ui.components.prefixAlcoholic
 import com.example.appapi.ui.components.prefixCategory
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,12 @@ class CocktailsViewModel : ViewModel() {
      */
     private var _stateFlowCocktails = MutableStateFlow(Cocktails(emptyList()))
     val stateFlowCocktails: StateFlow<Cocktails> get() = _stateFlowCocktails
+
+    /**
+     * Progression of the loading bar
+     */
+    private val _progressLoading = MutableStateFlow(0f)
+    val progressLoading: StateFlow<Float> = _progressLoading
 
     var isSearchActive by mutableStateOf(false)
 
@@ -81,6 +88,8 @@ class CocktailsViewModel : ViewModel() {
 
     var verifconnexion by mutableStateOf(false)
 
+    private var job: Job? = null // Job pour suivre l'exécution en cours
+
     init {
         Log.d("JB", "oui")
         //generiquefunction("margarita", "getCocktailsbyName")
@@ -90,6 +99,15 @@ class CocktailsViewModel : ViewModel() {
         genericfunction("A","getCocktailsbyFirstLetter")
         //generiquefunction("123","searchIngredientByName")
         //generiquefunction("M","getCocktailsbyFirstLetter")
+    }
+
+    fun updateProgressLoading(progression: Int){
+        if (progression == 100){
+            _progressLoading.value = 0f
+        }
+        else{
+            _progressLoading.value = progression.toFloat() / 100
+        }
     }
 
     fun updateSelectedCocktailById(id: String) {
@@ -108,54 +126,56 @@ class CocktailsViewModel : ViewModel() {
      * @param prefixFilter The prefix of the filter (for devs) ex : prefixCategory
      */
     fun updateCocktailsUsingCategory(input: String, prefixFilter: String) {
-        Log.d("SAM", "updateCocktailsUsingCategory: input : ${input}")
+        Log.d("SAM", "updateCocktailsUsingCategory: input : $input")
         searchBarFilterType = prefixFilter
 
+        // Annuler le job précédent s'il y en a un
+        job?.cancel()
+
         // Reset la list
-        _stateFlowCocktails = MutableStateFlow(Cocktails(emptyList()))
+        _stateFlowCocktails.value = Cocktails(emptyList())
 
-        var cocktailsOrigin : Cocktails  //Cocktail obtained with category call but éléments missings into it
-        //Get cocktail's ids of a filter
-        if (prefixFilter == prefixCategory){
-            viewModelScope.launch {
-                val apiService = APIService.retrofitCocktailsService
-                try {
-                    _cocktails.value=apiService.filterByCategory(input)
+        job = viewModelScope.launch {
+            var cocktailsOrigin: Cocktails // Cocktail obtained with category call but éléments missings into it
+
+            // Get cocktail's ids of a filter
+            if (prefixFilter == prefixCategory) {
+                cocktailsOrigin = try {
+                    val apiService = APIService.retrofitCocktailsService
+                    apiService.filterByCategory(input)
                 } catch (e: Exception) {
                     errorMessage = e.message.toString()
                     Log.d("IMG", "updateCocktailsUsingCategory : $errorMessage")
-                    _cocktails.value= Cocktails(emptyList())
+                    Cocktails(emptyList())
                 }
-            }
-            cocktailsOrigin = this._cocktails.value
-        }
-        else if (prefixFilter == prefixAlcoholic){
-            viewModelScope.launch {
-                val apiService = APIService.retrofitCocktailsService
-                try {
-                    _cocktails.value=apiService.filterByalcoholic(input)
+            } else if (prefixFilter == prefixAlcoholic) {
+                cocktailsOrigin = try {
+                    val apiService = APIService.retrofitCocktailsService
+                    apiService.filterByalcoholic(input)
                 } catch (e: Exception) {
                     errorMessage = e.message.toString()
                     Log.d("IMG", "updateCocktailsUsingCategory : $errorMessage")
-                    _cocktails.value= Cocktails(emptyList())
+                    Cocktails(emptyList())
                 }
+            } else {
+                throw Exception("updateCocktailsUsingCategory: prefixFilter incorrect")
             }
-            cocktailsOrigin = this._cocktails.value
-        }
-        else{
-            throw Exception("updateCocktailsUsingCategory: prefixFilter incorrect")
-        }
 
-        //Call all elements of a cocktail
-        viewModelScope.launch {
-            async {
-                val deferredCocktails = cocktailsOrigin.drinks.map { cocktail ->
+            // Call all elements of a cocktail
+            try {
+                cocktailsOrigin.drinks.forEachIndexed { index, cocktail ->
+                    // LoadingIndicator
+                    val progress = ((index + 1) * 100) / cocktailsOrigin.drinks.size
+                    updateProgressLoading(progress)
+
                     val idDrink = cocktail.idDrink
                     val apiService = APIService.retrofitCocktailsService
+
                     try {
-                        val updatedCocktails = Cocktails(stateFlowCocktails.value.drinks + apiService.fullCocktailById(idDrink).drinks)
+                        val updatedCocktails =
+                            Cocktails(_stateFlowCocktails.value.drinks + apiService.fullCocktailById(idDrink).drinks)
                         _stateFlowCocktails.emit(updatedCocktails)
-                        Log.d("SAM", "updateCocktailsUsingCategory: est ${stateFlowCocktails.value.drinks.firstOrNull()?.idDrink}")
+                        Log.d("SAM", "updateCocktailsUsingCategory: est ${_stateFlowCocktails.value.drinks.firstOrNull()?.idDrink}")
                     } catch (e: Exception) {
                         errorMessage = e.message.toString()
                         Log.d("IMG", "updateCocktailsUsingCategory : Error : $errorMessage, id : $idDrink")
@@ -163,28 +183,10 @@ class CocktailsViewModel : ViewModel() {
                     }
                     delay(500)
                 }
+            } finally {
+                job = null // Réinitialiser le job lorsque tout est terminé
             }
-
-
-            // TODO _cocktails.value.addCocktail()
         }
-
-        /*cocktailsOrigin.drinks.forEach { cocktail ->
-            val idDrink = cocktail.idDrink
-            viewModelScope.launch {
-                val apiService = APIService.retrofitCocktailsService
-                try {
-                    _cocktails.value=apiService.fullCocktailById(idDrink)
-                    Log.d("SAM", "updateCocktailsUsingCategory: idDrink $idDrink")
-                } catch (e: Exception) {
-                    errorMessage = e.message.toString()
-                    Log.d("IMG", "updateCocktailsUsingCategory : Error : $errorMessage, id : $idDrink")
-                    _cocktails.value= Cocktails(emptyList())
-                }
-            }
-            delay(1000)
-            //TODO _cocktails.value.addCocktail()
-        }*/
     }
 
 
