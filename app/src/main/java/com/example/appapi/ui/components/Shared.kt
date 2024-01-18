@@ -1,6 +1,13 @@
 package com.example.appapi.ui.components
 
+import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,19 +53,26 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.appapi.Cocktail
+import com.example.appapi.Cocktails
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.previousDestination
@@ -67,6 +81,7 @@ import com.example.appapi.routeRecipe
 import com.example.appapi.routeSearch
 import com.example.appapi.ui.components.screens.largeCard
 import com.example.appapi.ui.components.screens.smallCard
+import kotlin.random.Random
 
 //Globally needed variables
 val prefixCategory = "Category:"
@@ -176,7 +191,7 @@ fun startSearch(navController : NavHostController, viewModel: CocktailsViewModel
     }
     else if (input.startsWith(prefixAlcoholic)) {
         input = viewModel.searchBarInput.value.removePrefix(prefixAlcoholic)
-        viewModel.updateCocktailsUsingCategory(input, prefixCategory)
+        viewModel.updateCocktailsUsingCategory(input, prefixAlcoholic)
     }
     else{
         viewModel.genericfunction(input, "getCocktailsbyName")
@@ -381,22 +396,27 @@ fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsView
 }
 
 
+@SuppressLint("StateFlowValueCalledInComposition")
 @Composable
 fun feed(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel, isGrid: MutableState<Boolean>) {
-    var cocktailsToDisplay: List<Cocktail>
+    var cocktails: Cocktails
     if (navController.currentDestination?.route == routeFavorites) {
-        cocktailsToDisplay = viewModel.cocktails.value.drinks // TODO Récup les id des cocktails depuis les favs
+        cocktails = viewModel.cocktails.value // TODO Récup les id des cocktails depuis les favs
     } else {
-        cocktailsToDisplay = viewModel.cocktails.value.drinks
+        cocktails = viewModel.cocktails.value
     }
 
     //If search have a category, need to ask for all data
-    if (viewModel.searchBarFilterType.value != ""){
-        cocktailsToDisplay = viewModel.cocktailsComputed.value.drinks//Work with all different filters
+    if (viewModel.searchBarFilterType != ""){
+        val state by viewModel.stateFlowCocktails.collectAsState()//Work with all different filters
+        cocktails = state
+        Log.d("SAM", "feed: cateType : ${viewModel.searchBarFilterType}, catInput: ${viewModel.searchBarInput.value}")
     }
     else{
-        cocktailsToDisplay = viewModel.cocktails.value.drinks
+        cocktails = viewModel.cocktails.value
     }
+
+    val cocktailsToDisplay = cocktails.drinks
 
     if (cocktailsToDisplay.isNotEmpty()) {
         LazyColumn {
