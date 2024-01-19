@@ -101,6 +101,8 @@ Here is a first Figma prototype of search screen in grid mode
 ![Gif of prototype of search screen](/ForReadMe/Prototype.gif)  
 Here is the second Figma prototype of Home page and search modified in grid mode  
 ![Gif of 2nd prototype](/ForReadMe/Prototype2.gif)  
+Here is the second Figma prototype of Home page and search modified in grid mode  
+![Gif of 3rd prototype](/ForReadMe/Prototype3.gif)
 
 ## Project history
 Week 22/11:
@@ -111,3 +113,5 @@ Week 22/11:
 Week 6/12 :
 - API Connexion
 - SearchBar Composable (Almost finished)
+
+*Forgot to update, please see commits name*
