@@ -380,17 +380,16 @@ fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsView
             onClick = {
                 if(bddViewModel.isConnected()) {
                     val selectedCocktail = viewModel.selectedCocktail
-                    if (selectedCocktail != null){
+                    if (selectedCocktail != null) {
                         val fav = Converters.convertCocktailToFav(selectedCocktail)
                         coroutineScope.launch {
                             bddViewModel.addFav(fav)
-                            Log.d("SAM", "backAndFavButtons: favlist after added this ${fav.idDrink} : ${bddViewModel.ListeFav}")
                         }
                     }
                 }
                 else{
                     navController.navigate(routeFavorites)
-                    viewModel.selectedNavItem = 2
+                    viewModel.selectedNavItem=2
                 }
             },
             content = {

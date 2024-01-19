@@ -163,7 +163,14 @@ class BddViewModel(private val repository: AppRepository) : ViewModel() {
 
     //Quand on souhaite ajouter un favoris dans la liste d'un utilisateur
     suspend fun addFav(fav:Fav){
-        repository.addFav(fav)
+        try {
+            repository.addFav(fav)
+            Log.d("SAM", "Fav added successfully!")
+            // Additional code after successful addition, if needed
+        } catch (e: Exception) {
+            Log.e("SAM", "Error adding fav: ${e.message}")
+            // Handle the error or display a message to the user
+        }
         getFavwithID(idUser)
     }
 
@@ -196,8 +203,14 @@ class BddViewModel(private val repository: AppRepository) : ViewModel() {
 
     //Obtenir tous les favoris d'un utilisateur
     suspend fun getFavwithID(id: Int){
-        val ListeFavbis=repository.getFavwithIDFromRoom(id)
-        ListeFav=ListeFavbis
+        try {
+            ListeFav=repository.getFavwithIDFromRoom(id)
+            Log.d("SAM", "Fav get successfully from room!")
+            // Additional code after successful addition, if needed
+        } catch (e: Exception) {
+            Log.e("SAM", "Error getting favs: ${e.message}")
+            // Handle the error or display a message to the user
+        }
     }
 
     /**
