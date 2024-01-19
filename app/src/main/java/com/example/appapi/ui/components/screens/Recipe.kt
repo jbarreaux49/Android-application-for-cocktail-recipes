@@ -306,46 +306,47 @@ fun RecipeIngredient(ingredients: List<Pair<String, String>>){
         Spacer(modifier = Modifier.size(spaceBetween))
         Column {
             ingredients.forEachIndexed { index, (ingredient, measure) ->
-                Row (
-                    verticalAlignment = Alignment.CenterVertically
-                ){
+                if(measure!="null") {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
 
-                    Text(
-                        text = measure,
-                        modifier = Modifier
-                            .background(accentColor, shape = RoundedCornerShape(16.dp))
-                            .padding(
-                                start = 15.dp,
-                                top = 10.dp,
-                                end = 15.dp,
-                                bottom = 10.dp
+                        Text(
+                            text = measure,
+                            modifier = Modifier
+                                .background(accentColor, shape = RoundedCornerShape(16.dp))
+                                .padding(
+                                    start = 15.dp,
+                                    top = 10.dp,
+                                    end = 15.dp,
+                                    bottom = 10.dp
 
-                            ),
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontSize= fontSize,
-                        color = Color.White,
+                                ),
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontSize = fontSize,
+                            color = Color.White,
 
-
-                        )
-                    Spacer(modifier = Modifier.size(spaceBetween))
-                    Text(
-                        text = ingredient,
-                        modifier = Modifier
-                            .background(Color.White, shape = RoundedCornerShape(16.dp))
-                            .padding(
-                                start = 15.dp,
-                                top = 10.dp,
-                                end = 15.dp,
-                                bottom = 10.dp
 
                             )
-                            .fillMaxWidth(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontSize= fontSize,
-                    )
-                }
+                        Spacer(modifier = Modifier.size(spaceBetween))
+                        Text(
+                            text = ingredient,
+                            modifier = Modifier
+                                .background(Color.White, shape = RoundedCornerShape(16.dp))
+                                .padding(
+                                    start = 15.dp,
+                                    top = 10.dp,
+                                    end = 15.dp,
+                                    bottom = 10.dp
 
+                                )
+                                .fillMaxWidth(),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontSize = fontSize,
+                        )
+                    }
+                }
                 //Spacer between but not at the end
                 if (index < ingredients.size - 1) {
                     Spacer(modifier = Modifier.size(spaceBetween))

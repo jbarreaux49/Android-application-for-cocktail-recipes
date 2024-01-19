@@ -3,9 +3,9 @@ package com.example.appapi
 import com.example.appapi.data.model.Fav
 
 object Converters {
-    fun convertCocktailToFav(cocktail: Cocktail): Fav {
+    fun convertCocktailToFav(cocktail: Cocktail,id: Int): Fav {
         return Fav(
-            id = cocktail.idDrink.toInt(), // Assurez-vous de convertir le type si nécessaire
+            id = id, 
             idDrink = cocktail.idDrink,
             strDrink = cocktail.strDrink,
             strDrinkAlternate = "${cocktail.strDrinkAlternate}",

@@ -101,21 +101,13 @@ fun App(
                 Log.d("SAM", "App: ${viewModel.previousDestination}")
                 viewModel.screen_infofav=false
                 viewModel.screen_infosearch=false
-                if(viewModel.screen_infohome) {
-                    RecipeScreen(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel)
-                }else {
-                    HomeScreen(navController, viewModel, bddViewModel)
-                }
+                HomeScreen(navController, viewModel, bddViewModel)
             }
             composable(routeSearch){
                 viewModel.previousDestination = navController.previousBackStackEntry?.destination?.route
                 viewModel.screen_infohome=false
                 viewModel.screen_infofav=false
-                if(viewModel.screen_infosearch) {
-                    RecipeScreen(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel)
-                } else {
                     Search(navController, viewModel = viewModel, bddViewModel = bddViewModel)
-                }
             }
             composable(routeFavorites){
                 viewModel.previousDestination = navController.previousBackStackEntry?.destination?.route
@@ -126,12 +118,7 @@ fun App(
                 }else if(bddViewModel.screenconnexion) {
                     ShowRegisterScreen(rvm = bddViewModel)
                 }else if(bddViewModel.screenfavoris) {
-                    if(viewModel.screen_infofav){
-                        RecipeScreen(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel)
-                    }
-                    else {
-                        FavoritesScreen(navController,viewModel,bddViewModel)
-                    }
+                    FavoritesScreen(navController,viewModel,bddViewModel)
                 }
             }
             composable("${routeRecipe}/{idDrink}", arguments = listOf(navArgument("idDrink") { type = NavType.StringType })) {

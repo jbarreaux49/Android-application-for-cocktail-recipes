@@ -2,6 +2,8 @@ package com.example.appapi.ui.components.screens
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -15,12 +17,13 @@ import com.example.appapi.ui.components.feed
 fun FavoritesScreen(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel){
     val space = 10.dp
     Content(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel, containLazyColumn = true) {
+        Spacer(modifier = Modifier.size(10.dp))
+        ShowButton4(rvm = bddViewModel)
         Spacer(modifier = Modifier.size(space))
         feed(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel, isGrid = viewModel.isGrid, showFavorites = true)
     }
 }
-
-/*@Composable
+@Composable
 private fun ShowButton4(
     rvm: BddViewModel,
 ) {
@@ -34,7 +37,7 @@ private fun ShowButton4(
     }
 }
 
-
+/*
 //BOUTON DE TEST !
 @Composable
 private fun ShowButton3(

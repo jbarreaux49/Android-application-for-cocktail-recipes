@@ -164,6 +164,7 @@ class BddViewModel(private val repository: AppRepository) : ViewModel() {
     //Quand on souhaite ajouter un favoris dans la liste d'un utilisateur
     suspend fun addFav(fav:Fav){
         try {
+            Log.d("test","${fav}")
             repository.addFav(fav)
             Log.d("SAM", "Fav added successfully!")
             // Additional code after successful addition, if needed
