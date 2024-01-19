@@ -230,6 +230,8 @@ fun PreviewRecipePicture(){
 @Composable
 fun RecipeInfo(name : String, glass:String, difficulty:Int, date:String, category:String){
     val fontSize = 16.sp
+    val dateDay = date.split(" ")[0]
+
     Column(
         modifier = Modifier
             .padding(
@@ -255,7 +257,7 @@ fun RecipeInfo(name : String, glass:String, difficulty:Int, date:String, categor
             horizontalArrangement = Arrangement.End
         ) {
             Text(
-                text = date,
+                text = dateDay,
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color.Gray,
                 fontSize = fontSize.times(0.7),
@@ -272,7 +274,7 @@ fun RecipeInfo(name : String, glass:String, difficulty:Int, date:String, categor
                 modifier = Modifier.fillMaxWidth()
             ){
                 Text(
-                    text = "Soft",
+                    text = category,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = fontSize
