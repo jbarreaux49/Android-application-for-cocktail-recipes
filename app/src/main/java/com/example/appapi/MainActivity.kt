@@ -37,10 +37,8 @@ import androidx.navigation.navArgument
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.screens.FavoritesScreen
 import com.example.appapi.ui.components.screens.HomeScreen
-import com.example.appapi.ui.components.screens.Recipe
 import com.example.appapi.ui.components.screens.RecipeScreen
 import com.example.appapi.ui.components.screens.Search
-import com.example.appapi.ui.components.screens.ShowEcranFavoris
 import com.example.appapi.ui.components.screens.ShowEcranProfil
 import com.example.appapi.ui.components.screens.ShowRegisterScreen
 import com.example.appapi.ui.theme.AppAPITheme

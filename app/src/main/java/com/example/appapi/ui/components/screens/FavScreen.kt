@@ -1,44 +1,26 @@
 package com.example.appapi.ui.components.screens
 
-import android.annotation.SuppressLint
-import android.util.Log
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.appapi.BddViewModel
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.ui.components.Content
-import com.example.appapi.ui.components.accountName
-import kotlinx.coroutines.launch
+import com.example.appapi.ui.components.feed
 
 @Composable
 fun FavoritesScreen(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel){
     val space = 10.dp
     Content(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel, containLazyColumn = true) {
         Spacer(modifier = Modifier.size(space))
-        ShowEcranFavoris(rvm = bddViewModel, cocktailrvm = viewModel)
+        feed(navController = navController, viewModel = viewModel, bddViewModel = bddViewModel, isGrid = viewModel.isGrid, showFavorites = true)
     }
 }
 
-@Composable
+/*@Composable
 private fun ShowButton4(
     rvm: BddViewModel,
 ) {
@@ -151,6 +133,6 @@ fun ShowEcranFavoris(rvm: BddViewModel, cocktailrvm: CocktailsViewModel) {
 }
 
 
-
+*/
 
 

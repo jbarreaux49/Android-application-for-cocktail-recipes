@@ -1,13 +1,8 @@
 package com.example.appapi.ui.components
 
+import LoadingIndicator
 import android.annotation.SuppressLint
 import android.util.Log
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,60 +15,58 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.appapi.BddViewModel
-import com.example.appapi.R
-import com.example.appapi.accentColor
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.appapi.BddViewModel
 import com.example.appapi.Cocktail
 import com.example.appapi.Cocktails
 import com.example.appapi.CocktailsViewModel
+import com.example.appapi.Converters
+import com.example.appapi.R
+import com.example.appapi.accentColor
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.previousDestination
 import com.example.appapi.routeFavorites
@@ -81,8 +74,7 @@ import com.example.appapi.routeRecipe
 import com.example.appapi.routeSearch
 import com.example.appapi.ui.components.screens.largeCard
 import com.example.appapi.ui.components.screens.smallCard
-import LoadingIndicator
-import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 //Globally needed variables
 val prefixCategory = "Category:"
@@ -363,7 +355,8 @@ fun header(navController:NavHostController, viewModel:CocktailsViewModel, bddVie
  * Manage the display of back and fav iconbuttons in cards
  */
 @Composable
-fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsViewModel){
+fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel){
+    val coroutineScope = rememberCoroutineScope()
     Row (
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
@@ -384,7 +377,22 @@ fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsView
             },
         )
         IconButton(
-            onClick = {  },
+            onClick = {
+                if(bddViewModel.isConnected()) {
+                    val selectedCocktail = viewModel.selectedCocktail
+                    if (selectedCocktail != null){
+                        val fav = Converters.convertCocktailToFav(selectedCocktail)
+                        coroutineScope.launch {
+                            bddViewModel.addFav(fav)
+                            Log.d("SAM", "backAndFavButtons: favlist after added this ${fav.idDrink} : ${bddViewModel.ListeFav}")
+                        }
+                    }
+                }
+                else{
+                    navController.navigate(routeFavorites)
+                    viewModel.selectedNavItem = 2
+                }
+            },
             content = {
                 Icon(painter = painterResource(id = R.drawable.heart),
                     contentDescription = "grid icon",
@@ -400,22 +408,29 @@ fun backAndFavButtons(navController: NavHostController, viewModel: CocktailsView
 
 @SuppressLint("StateFlowValueCalledInComposition")
 @Composable
-fun feed(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel, isGrid: MutableState<Boolean>) {
+fun feed(navController: NavHostController, viewModel: CocktailsViewModel, bddViewModel: BddViewModel, isGrid: MutableState<Boolean>, showFavorites: Boolean = false) {
     var cocktails: Cocktails
-    if (navController.currentDestination?.route == routeFavorites) {
-        cocktails = viewModel.cocktails.value // TODO Récup les id des cocktails depuis les favs
+    if (showFavorites) {
+        //If we need to show favorites
+        if (!bddViewModel.isConnected()){
+            navController.navigate(routeFavorites)
+            return
+        }
+        //Convert list favorites into list of cocktails
+        val listCocktails: List<Cocktail> = bddViewModel.ListeFav.map { fav ->
+            Converters.convertFavToCocktail(fav)
+        }
+        cocktails = Cocktails(listCocktails)
     } else {
-        cocktails = viewModel.cocktails.value
-    }
-
-    //If search have a category, need to ask for all data
-    if (viewModel.searchBarFilterType != ""){
-        val state by viewModel.stateFlowCocktails.collectAsState()//Work with all different filters
-        cocktails = state
-        Log.d("SAM", "feed: cateType : ${viewModel.searchBarFilterType}, catInput: ${viewModel.searchBarInput.value}")
-    }
-    else{
-        cocktails = viewModel.cocktails.value
+        //If search have a category, need to ask for all data
+        if (viewModel.searchBarFilterType != ""){
+            val state by viewModel.stateFlowCocktails.collectAsState()//Work with all different filters
+            cocktails = state
+            Log.d("SAM", "feed: cateType : ${viewModel.searchBarFilterType}, catInput: ${viewModel.searchBarInput.value}")
+        }
+        else{
+            cocktails = viewModel.cocktails.value
+        }
     }
 
     val cocktailsToDisplay = cocktails.drinks

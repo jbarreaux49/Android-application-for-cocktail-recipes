@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -45,13 +43,11 @@ import com.example.appapi.Cocktail
 import com.example.appapi.CocktailsViewModel
 import com.example.appapi.R
 import com.example.appapi.accentColor
-import com.example.appapi.data.model.Fav
 import com.example.appapi.data.repository.FakeRepository
 import com.example.appapi.ui.components.Content
 import com.example.appapi.ui.components.backAndFavButtons
 import com.example.appapi.ui.components.pictureColorMatrix
 import com.example.appapi.ui.components.stars
-import kotlinx.coroutines.launch
 
 @Composable
 fun RecipeScreen(navController: NavHostController, viewModel: CocktailsViewModel,bddViewModel: BddViewModel){
@@ -90,38 +86,6 @@ fun Recipe(navController: NavHostController, viewModel: CocktailsViewModel, rvm:
             modifier = Modifier
                 .fillMaxWidth(0.95f),
         ){
-            Row {
-                Button(onClick = {
-                    if(viewModel.screen_infohome) {
-                        viewModel.screen_infohome=false
-                    }
-                    else if(viewModel.screen_infofav) {
-                        viewModel.screen_infofav=false
-                    }
-                    else if (viewModel.screen_infosearch) {
-                        viewModel.screen_infosearch=false
-                    }
-                }) {
-                    Text(text = "Retour")
-                }
-
-                if(!viewModel.screen_infofav) {
-                    Button(onClick = {
-                        if(rvm.isConnected()) {
-                            var fav = Fav(rvm.idUser, name=name, id_cocktail = id_cocktail, adresseimage = imageUrl, date = date, categorie = category, difficulte = difficulty)
-                            coroutineScope.launch {
-                                rvm.addFav(fav)
-                            }
-                        }
-                        else {
-                            navController.navigate("favorites")
-                            viewModel.verifconnexion = true
-                        }
-                    }) {
-                        Text(text = "Addtest")
-                    }
-                }
-            }
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -254,7 +218,7 @@ fun RecipePicture(navController: NavHostController, viewModel: CocktailsViewMode
             .shadow(5.dp, RoundedCornerShape(18.dp)),
         colorFilter =  ColorFilter.colorMatrix(ColorMatrix(pictureColorMatrix))
     )
-    backAndFavButtons(navController,viewModel)
+    backAndFavButtons(navController,viewModel, bddViewModel)
 }
 
 @Preview(showBackground = true, widthDp = 184, heightDp = 232)

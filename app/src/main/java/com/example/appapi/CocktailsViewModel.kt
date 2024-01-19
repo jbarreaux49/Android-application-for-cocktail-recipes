@@ -11,7 +11,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.appapi.ui.components.prefixAlcoholic
 import com.example.appapi.ui.components.prefixCategory
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +29,10 @@ class CocktailsViewModel : ViewModel() {
      */
     var cocktails: State<Cocktails> = _cocktails
     val random: State<Cocktails> = _random_cocktails
+
+    /**
+     * Represent a selected cocktail to show throug the recipe screen
+     */
     var selectedCocktail : Cocktail? = null
 
     // message d'erreur éventuel
@@ -67,18 +70,6 @@ class CocktailsViewModel : ViewModel() {
      * Representation of cards in search and favorites screens
      */
     var isGrid: MutableState<Boolean> = mutableStateOf(true)
-
-    /**
-     * Represent the selected cocktail for the recipe screen (detailed view of a recipe). Null by default
-     */
-    val _selectedCocktailsearch= mutableStateOf(Cocktails(listOf()))
-    var selectedCocktailsearch: State<Cocktails> = _selectedCocktailsearch
-
-    val _selectedCocktailfav= mutableStateOf(Cocktails(listOf()))
-    var selectedCocktailfav: State<Cocktails> = _selectedCocktailfav
-
-    val _selectedCocktailhome= mutableStateOf(Cocktails(listOf()))
-    var selectedCocktailhome: State<Cocktails> = _selectedCocktailhome
 
     var screen_infosearch by mutableStateOf(false)
     var screen_infohome by mutableStateOf(false)
