@@ -107,7 +107,7 @@ fun App(
                 viewModel.previousDestination = navController.previousBackStackEntry?.destination?.route
                 viewModel.screen_infohome=false
                 viewModel.screen_infofav=false
-                    Search(navController, viewModel = viewModel, bddViewModel = bddViewModel)
+                Search(navController, viewModel = viewModel, bddViewModel = bddViewModel)
             }
             composable(routeFavorites){
                 viewModel.previousDestination = navController.previousBackStackEntry?.destination?.route

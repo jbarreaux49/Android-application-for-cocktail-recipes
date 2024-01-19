@@ -134,7 +134,9 @@ data class Cocktail(
             if (property.isNullOrBlank()) {
                 break
             } else {
-                resultList.add(property)
+                if(property!="null") {
+                    resultList.add(property)
+                }
             }
         }
         return resultList

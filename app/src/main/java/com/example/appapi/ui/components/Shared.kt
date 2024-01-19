@@ -493,16 +493,24 @@ fun feed(navController: NavHostController, viewModel: CocktailsViewModel, bddVie
                         Spacer(modifier = Modifier.height(10.dp))
                     }
                 } else {
-                    largeCard(
-                        imageUrl = "${cocktail.strDrinkThumb}/preview",
-                        textName = cocktail.strDrink,
-                        textCategory = "${cocktail.strCategory}",
-                        difficulty = cocktail.computeDifficulty(),
-                        date = "${cocktail.dateModified}",
-                        textIngredients = cocktail.getIngredients()
-                            .joinToString(separator = "\n") { "· $it" }
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Box(
+                        modifier = Modifier
+                        .clickable {
+                        viewModel.selectedCocktail = cocktailsToDisplay[index]
+                        navController.navigate("$routeRecipe/-1")
+                    }
+                    ) {
+                        largeCard(
+                            imageUrl = "${cocktail.strDrinkThumb}/preview",
+                            textName = cocktail.strDrink,
+                            textCategory = "${cocktail.strCategory}",
+                            difficulty = cocktail.computeDifficulty(),
+                            date = "${cocktail.dateModified}",
+                            textIngredients = cocktail.getIngredients()
+                                .joinToString(separator = "\n") { "· $it" }
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
                 }
             }
         }
